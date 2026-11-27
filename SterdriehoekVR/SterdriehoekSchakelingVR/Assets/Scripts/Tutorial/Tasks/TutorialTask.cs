@@ -31,6 +31,10 @@ namespace Sterdriehoek.Tutorial
         [Tooltip("Materiaal zodra de opdracht gelukt is (bv. groen). Leeg = Resources/TutorialDone.")]
         [SerializeField] private Material _doneMaterial;
 
+        [Tooltip("Aan = na het lukken krijgen de objecten hun gewone uitzicht terug in plaats van groen te kleuren " +
+                 "(handig voor echte voorwerpen zoals een motor).")]
+        [SerializeField] private bool _restoreOriginalWhenDone;
+
         /// <summary>True zodra de leerling de opdracht uitgevoerd heeft.</summary>
         public bool IsComplete { get; private set; }
 
@@ -110,13 +114,13 @@ namespace Sterdriehoek.Tutorial
 
         private void ApplyDone()
         {
-            if (_doneMaterial == null) _doneMaterial = Resources.Load<Material>("TutorialDone");
+            if (_doneMaterial == null && !_restoreOriginalWhenDone) _doneMaterial = Resources.Load<Material>("TutorialDone");
 
             for (int i = 0; i < _blinkRenderers.Length; i++)
             {
                 var r = _blinkRenderers[i];
                 if (r == null) continue;
-                if (_doneMaterial != null) SetAll(r, _doneMaterial);
+                if (_doneMaterial != null && !_restoreOriginalWhenDone) SetAll(r, _doneMaterial);
                 else if (_originalRenderers != null && _originalRenderers[i] != null) r.sharedMaterials = _originalRenderers[i];
             }
             for (int i = 0; i < _blinkGraphics.Length; i++)

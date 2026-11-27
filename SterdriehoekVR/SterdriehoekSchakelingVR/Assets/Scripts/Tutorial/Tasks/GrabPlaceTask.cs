@@ -35,9 +35,28 @@ namespace Sterdriehoek.Tutorial
             _homeStored = true;
         }
 
+        [Tooltip("Key uit languageData.json die verschijnt als het voorwerp met één hand opgetild wordt.")]
+        [SerializeField] private string _twoHandsKey = "tut_task_twohands";
+
+        private HeavyTwoHandGrab _heavy;
+
         protected override void OnBegin()
         {
             StoreHome();
+            _heavy = _item != null ? _item.GetComponent<HeavyTwoHandGrab>() : null;
+            if (_heavy != null) _heavy.OneHandAttempt += OnOneHand;
+        }
+
+        protected override void OnEnd()
+        {
+            if (_heavy != null) _heavy.OneHandAttempt -= OnOneHand;
+        }
+
+        private void OnOneHand()
+        {
+            if (IsComplete) return;
+            StatusKey = _twoHandsKey;
+            RaiseChanged();
         }
 
         private void Update()
@@ -46,6 +65,13 @@ namespace Sterdriehoek.Tutorial
 
             if (!_item.isSelected && _item.transform.position.y < _resetBelowY) ResetItem();
             if (IsComplete || _targetZone == null) return;
+
+            // Zodra de leerling het met twee handen vasthoudt, verdwijnt de waarschuwing weer.
+            if (StatusKey != null && _heavy != null && _heavy.HeldWithTwoHands)
+            {
+                StatusKey = null;
+                RaiseChanged();
+            }
 
             if (!_item.isSelected && IsAboveZone(_item.transform.position)) Complete();
         }

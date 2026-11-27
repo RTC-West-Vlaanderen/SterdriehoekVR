@@ -70,7 +70,7 @@
     {"key": "tut_task_02", "nl": "Opdracht: stap met de linkse joystick naar de blauwe cirkel en draai één keer met de rechtse joystick.", "fr": "Exercice : avance jusqu'au cercle bleu avec le joystick gauche, puis pivote une fois avec le joystick droit."},
     {"key": "tut_task_03", "nl": "Opdracht: teleporteer naar de blauwe cirkel voor de tafel.", "fr": "Exercice : téléporte-toi sur le cercle bleu devant la table."},
     {"key": "tut_task_04", "nl": "Opdracht: druk op de blauwe knop op het oefenpaneel.", "fr": "Exercice : appuie sur le bouton bleu du panneau d'exercice."},
-    {"key": "tut_task_05", "nl": "Opdracht: neem het blauwe blokje vast en zet het op het blauwe vak.", "fr": "Exercice : saisis le bloc bleu et pose-le sur la zone bleue."},
+    {"key": "tut_task_05", "nl": "Opdracht: de motor is zwaar. Neem hem met twee handen vast en zet hem in de Motrex-doos.", "fr": "Exercice : le moteur est lourd. Saisis-le à deux mains et pose-le dans le carton Motrex."},
     {"key": "tut_task_08", "nl": "Opdracht: typ 400 in het invulvak en druk op Bevestigen.", "fr": "Exercice : tape 400 dans le champ et appuie sur Confirmer."},
     {"key": "tut_task_done", "nl": "Goed gedaan! Druk op Volgende.", "fr": "Bien joué ! Appuie sur Suivant."},
     {"key": "tut_task_retry", "nl": "Dat klopt niet. Wis het vak en typ 400.", "fr": "Ce n'est pas correct. Efface le champ et tape 400."},
@@ -101,6 +101,17 @@
     {"key": "sign_inlet", "nl": "AANVOER MOTOREN", "fr": "ARRIVÉE MOTEURS"},
     {"key": "sign_shipping", "nl": "VERZENDING", "fr": "EXPÉDITION"},
     {"key": "sign_packing", "nl": "INPAKCEL", "fr": "CELLULE D'EMBALLAGE"},
-    {"key": "sign_empty_boxes", "nl": "LEGE DOZEN", "fr": "CARTONS VIDES"}
+    {"key": "sign_empty_boxes", "nl": "LEGE DOZEN", "fr": "CARTONS VIDES"},
+    {"key": "tut_task_twohands", "nl": "Te zwaar voor één hand! Neem de motor met beide grijpknoppen vast.", "fr": "Trop lourd pour une seule main ! Saisis le moteur avec les deux boutons de préhension."},
+    {"key": "sign_testbench", "nl": "TESTBANK · STER / DRIEHOEK", "fr": "BANC D'ESSAI · ÉTOILE / TRIANGLE"},
+    {"key": "sign_extinguisher", "nl": "BRANDBLUSSER", "fr": "EXTINCTEUR"},
+    {"key": "sign_ppe_title", "nl": "VERPLICHT IN DE HAL", "fr": "OBLIGATOIRE DANS LE HALL"},
+    {"key": "sign_ppe_shoes", "nl": "Veiligheidsschoenen", "fr": "Chaussures de sécurité"},
+    {"key": "sign_ppe_glasses", "nl": "Veiligheidsbril", "fr": "Lunettes de protection"},
+    {"key": "sign_ppe_hearing", "nl": "Gehoorbescherming", "fr": "Protection auditive"},
+    {"key": "scr_ot_title", "nl": "OT-NETWERK · BEVEILIGING", "fr": "RÉSEAU OT · SÉCURITÉ"},
+    {"key": "scr_ot_firewall", "nl": "> FIREWALL ............ ACTIEF", "fr": "> PARE-FEU ............ ACTIF"},
+    {"key": "scr_ot_sensors", "nl": "> SENSOREN ..... 24/24 ONLINE", "fr": "> CAPTEURS ... 24/24 EN LIGNE"},
+    {"key": "scr_ot_threat", "nl": "> DREIGINGEN ............ GEEN", "fr": "> MENACES ............ AUCUNE"}
   ]
 }
