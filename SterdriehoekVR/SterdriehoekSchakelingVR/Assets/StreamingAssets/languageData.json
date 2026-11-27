@@ -82,6 +82,25 @@
     {"key": "tip_grab", "nl": "Vastnemen", "fr": "Saisir"},
     {"key": "tip_move", "nl": "Bewegen", "fr": "Se déplacer"},
     {"key": "tip_turn", "nl": "Draaien", "fr": "Tourner"},
-    {"key": "tip_teleport", "nl": "Teleporteren", "fr": "Se téléporter"}
+    {"key": "tip_teleport", "nl": "Teleporteren", "fr": "Se téléporter"},
+    {"key": "scr_line_title", "nl": "LIJN 1 · MOTORASSEMBLAGE", "fr": "LIGNE 1 · ASSEMBLAGE MOTEURS"},
+    {"key": "scr_today", "nl": "motoren vandaag", "fr": "moteurs aujourd'hui"},
+    {"key": "scr_cobot", "nl": "> COBOTCEL A ........ OK", "fr": "> CELLULE COBOT A .... OK"},
+    {"key": "scr_sensors", "nl": "> SENSOREN .......... OK", "fr": "> CAPTEURS ........... OK"},
+    {"key": "scr_cameras", "nl": "> CAMERA'S .......... OK", "fr": "> CAMÉRAS ............ OK"},
+    {"key": "scr_power_title", "nl": "ENERGIE · TESTBANK", "fr": "ÉNERGIE · BANC D'ESSAI"},
+    {"key": "scr_voltage", "nl": "> NETSPANNING ... 3 x 400 V", "fr": "> TENSION RÉSEAU . 3 x 400 V"},
+    {"key": "scr_frequency", "nl": "> FREQUENTIE ........ 50 Hz", "fr": "> FRÉQUENCE ......... 50 Hz"},
+    {"key": "scr_startup", "nl": "> MOTOR M1 .. STER → DRIEHOEK", "fr": "> MOTEUR M1 . ÉTOILE → TRIANGLE"},
+    {"key": "scr_tagline", "nl": "SMART FACTORY · ELEKTRISCHE MOTOREN", "fr": "SMART FACTORY · MOTEURS ÉLECTRIQUES"},
+    {"key": "insp_title", "nl": "VISIE-INSPECTIE", "fr": "INSPECTION PAR CAMÉRA"},
+    {"key": "insp_motor", "nl": "MOTOR #{0}", "fr": "MOTEUR N° {0}"},
+    {"key": "insp_scanning", "nl": "Analyse bezig...", "fr": "Analyse en cours..."},
+    {"key": "insp_result_ok", "nl": "Resultaat: OK", "fr": "Résultat : OK"},
+    {"key": "insp_count", "nl": "Gecontroleerd: {0}", "fr": "Contrôlés : {0}"},
+    {"key": "sign_inlet", "nl": "AANVOER MOTOREN", "fr": "ARRIVÉE MOTEURS"},
+    {"key": "sign_shipping", "nl": "VERZENDING", "fr": "EXPÉDITION"},
+    {"key": "sign_packing", "nl": "INPAKCEL", "fr": "CELLULE D'EMBALLAGE"},
+    {"key": "sign_empty_boxes", "nl": "LEGE DOZEN", "fr": "CARTONS VIDES"}
   ]
 }
