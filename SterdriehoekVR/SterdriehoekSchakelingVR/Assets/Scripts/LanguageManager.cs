@@ -12,7 +12,33 @@ public class LanguageManager : MonoBehaviour
 
     private bool _isFrench = false;
     private bool _hasUserPickLanguage;
-    
+
+    /// <summary>
+    /// True zodra languageData.json ingelezen is. Scenes die meteen tekst tonen
+    /// (zoals de tutorial) kunnen hierop wachten.
+    /// </summary>
+    public bool IsLoaded { get; private set; }
+
+    /// <summary>
+    /// PlayerPrefs-sleutel waarin de taalkeuze uit de tutorial bewaard wordt,
+    /// zodat de oefening dezelfde taal overneemt.
+    /// </summary>
+    private const string LanguagePrefKey = "Sterdriehoek_IsFrench";
+
+    /// <summary>Bewaart de taalkeuze zodat een volgende scene ze overneemt.</summary>
+    public static void SaveLanguagePreference(bool isFrench)
+    {
+        PlayerPrefs.SetInt(LanguagePrefKey, isFrench ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>Wist de bewaarde taalkeuze (handig om opnieuw te laten kiezen).</summary>
+    public static void ClearLanguagePreference()
+    {
+        PlayerPrefs.DeleteKey(LanguagePrefKey);
+        PlayerPrefs.Save();
+    }
+
     public bool IsFrench
     {
         get => _isFrench;
@@ -82,6 +108,48 @@ public class LanguageManager : MonoBehaviour
         yield return CopyStreamingAssetToPersistent();
 
         ReadJson();
+
+        ApplySavedLanguagePreference();
+    }
+
+    /// <summary>
+    /// Neemt de taal over die de leerling in de tutorial koos. Staat er niets bewaard,
+    /// dan blijft de bestaande taalkeuze in deze scene gewoon van kracht.
+    /// </summary>
+    private void ApplySavedLanguagePreference()
+    {
+        if (PlayerPrefs.HasKey(LanguagePrefKey))
+        {
+            bool isFrench = PlayerPrefs.GetInt(LanguagePrefKey, 0) == 1;
+            Debug.Log($"[LanguageManager] Taalkeuze uit de tutorial overgenomen: {(isFrench ? "FR" : "NL")}");
+            LanguageButton(isFrench);
+            return;
+        }
+
+        // Geen bewaarde keuze: toch één keer verversen, want teksten die al in beeld
+        // staan werden opgebouwd vóór het JSON-bestand ingelezen was.
+        OnLanguageChanged?.Invoke();
+
+        // In de oefening staat geen taalkeuze meer; die gebeurt in de tutorial.
+        // Wordt MainScene toch zonder bewaarde keuze gestart (los getest, of de
+        // app-data is gewist), dan vallen we terug op het Nederlands. Zonder dit
+        // blijft de oefening wachten op een keuze die nooit komt.
+        if (FallBackToDefaultLanguage && !_hasUserPickLanguage)
+        {
+            Debug.Log("[LanguageManager] Geen bewaarde taalkeuze gevonden, terugval op Nederlands.");
+            LanguageButton(false);
+        }
+    }
+
+    [Tooltip("Zet in de oefening automatisch de standaardtaal als er geen keuze bewaard is. " +
+             "In de tutorial-scene uit laten staan, daar kiest de leerling zelf.")]
+    [SerializeField] private bool _fallBackToDefaultLanguage = true;
+
+    /// <summary>Of deze scene zonder bewaarde keuze automatisch een taal mag kiezen.</summary>
+    public bool FallBackToDefaultLanguage
+    {
+        get { return _fallBackToDefaultLanguage; }
+        set { _fallBackToDefaultLanguage = value; }
     }
 
     private IEnumerator CopyStreamingAssetToPersistent()
@@ -117,6 +185,7 @@ public class LanguageManager : MonoBehaviour
                 _lookup[entry.key] = entry;
             }
 
+            IsLoaded = true;
             Debug.Log($"[LanguageManager] {_languageData.entries.Count} vertalingen geladen.");
         }
         catch (Exception e)

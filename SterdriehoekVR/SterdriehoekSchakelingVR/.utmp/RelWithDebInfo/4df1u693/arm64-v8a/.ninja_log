@@ -17,3 +17,12 @@
 46	5094	8090215726400784	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	ae323bebfb26d9e0
 1	5162	8090215727024966	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	338e36d84535183
 5162	5272	8090215728187867	C:/StredriehoekVR/SterdriehoekVR/SterdriehoekVR/SterdriehoekSchakelingVR/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/4df1u693/obj/arm64-v8a/libgame.so	5ac61f47da585bab
+58	1867	8142791204235912	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	8675fcfb536520a6
+24	1869	8142791204255983	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	6617c812c208d154
+41	1884	8142791204467093	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	528cac814c9f4148
+67	1913	8142791204755765	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	996bc55b44510d40
+14	1959	8142791205207520	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a645f647a8d97c45
+50	2123	8142791206851872	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	ae323bebfb26d9e0
+76	2200	8142791207628782	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	efdd79b5dc4e8f57
+33	2212	8142791207711621	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	338e36d84535183
+2212	2409	8142791209716777	C:/StredriehoekVR/SterdriehoekVR/SterdriehoekVR/SterdriehoekSchakelingVR/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/4df1u693/obj/arm64-v8a/libgame.so	5ac61f47da585bab

@@ -16,6 +16,20 @@ public class ConnectorScript : MonoBehaviour
     private bool _IsTriggerd = false;
     private XRGrabInteractable _grabInteractable;
     private bool _connectorInTrigger = false;
+    private Material _originalMaterial;
+    private bool _locked = false;
+
+    private void Awake()
+    {
+        if (_meshRenderer != null) _originalMaterial = _meshRenderer.sharedMaterial;
+    }
+
+    /// <summary>Wordt door de GameManager aangeroepen als alle bruggen juist zitten (resetten niet meer mogelijk).</summary>
+    public void Lock()
+    {
+        _locked = true;
+    }
+
 
     public bool IsTriggerd
     {
@@ -72,7 +86,7 @@ public class ConnectorScript : MonoBehaviour
         }
     }
 
-    private void OnTriggerExit(Collider other)
+private void OnTriggerExit(Collider other)
     {
         if (other.gameObject.CompareTag(_NeededName))
         {
@@ -83,6 +97,14 @@ public class ConnectorScript : MonoBehaviour
             {
                 _grabInteractable.selectExited.RemoveListener(OnConnectorReleased);
                 _grabInteractable = null;
+            }
+
+            // Brug weggehaald: feedback (rood/groen) en telling terugzetten zodat de leerling opnieuw kan proberen
+            if (!_locked && _IsTriggerd)
+            {
+                _IsTriggerd = false;
+                if (_meshRenderer != null && _originalMaterial != null)
+                    _meshRenderer.sharedMaterial = _originalMaterial;
             }
 
             Debug.Log("Connector exited trigger zone");

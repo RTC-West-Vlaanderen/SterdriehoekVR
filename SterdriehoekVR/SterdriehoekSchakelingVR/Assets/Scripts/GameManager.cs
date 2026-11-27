@@ -456,12 +456,15 @@ private void Awake()
     }
     
     
-    private bool _AreCablesPlacedCorrectly()
+private bool _AreCablesPlacedCorrectly()
     {
-        // Check if all cable sockets are triggered
+        // Alle kabelklemmen moeten de juiste kabel bevatten. Een foute kabel kleurt rood en telt niet mee;
+        // de leerling kan hem eruit halen en opnieuw proberen.
         if (_CableSockets.All(socket => socket.IsTriggerd))
         {
             _AreCablesCorrect = true;
+            // Klemmen vastzetten zodat de groene toestand niet meer reset
+            foreach (var socket in _CableSockets) socket.Lock();
             // Disable all there grab intecactables
             foreach (var socket in _CablesGrab)
             {
@@ -479,11 +482,14 @@ private void Awake()
         return _AreCablesCorrect;
     }
 
-    private bool _AreConnectorsPlacedCorrectly()
+private bool _AreConnectorsPlacedCorrectly()
     {
+        // Enkel de juiste (ster-)posities tellen mee. Een brug op een foute positie kleurt rood
+        // en telt niet mee; de leerling kan de brug weghalen en opnieuw proberen.
         if (_CorrectConnectors.All(connector => connector.IsTriggerd))
         {
             _AreConnectorsCorrect = true;
+            foreach (var connector in _CorrectConnectors) connector.Lock();
             Debug.Log("GameManager: All connectors are placed correctly.");
             StartCoroutine(WaitForUserReading(_PlaceLidPage,_ConnectorPage));
         }
@@ -598,17 +604,15 @@ public void BtnHasUserStartedTheApp()
     
     
     
-    public void CheckSecondpageAnswers()
+public void CheckSecondpageAnswers()
     {
+        // Pagina 3 = STERschakeling op 3x400V: elke spoel krijgt 400V / wortel 3 = 230V (240V wordt ook aanvaard).
         bool isCorrect = true;
         List<int> values = new List<int>();
-    
-        // First pass: collect all values and check if they're valid
+
         foreach (var input in _SecondQuestionText)
         {
-            string raw = input.text.Trim();
-
-            if (int.TryParse(raw, out int numberFilled) && (numberFilled == 230 || numberFilled == 240))
+            if (TryParseVoltage(input.text, out int numberFilled) && (numberFilled == 230 || numberFilled == 240))
             {
                 values.Add(numberFilled);
             }
@@ -618,40 +622,31 @@ public void BtnHasUserStartedTheApp()
                 break;
             }
         }
-    
-        // Check if all values are the same
+
+        // Alle ingevulde waarden moeten gelijk zijn
         if (isCorrect && values.Count > 0)
         {
             int firstValue = values[0];
             isCorrect = values.All(v => v == firstValue);
         }
-    
-        // Second pass: color the inputs based on result
+
         foreach (var input in _SecondQuestionText)
         {
-            if (isCorrect)
-            {
-                input.textComponent.color = Color.green;
-            }
-            else
-            {
-                input.textComponent.color = Color.red;
-            }
+            input.textComponent.color = isCorrect ? Color.green : Color.red;
         }
 
         _SecondCorrectQuestion = isCorrect;
         if (_SecondCorrectQuestion) StartCoroutine(WaitForUserReading(_ThirdQuestionPage, _SecondQuestionPage));
     }
 
-    public void CheckThirdpageAnswers()
+public void CheckThirdpageAnswers()
     {
+        // Pagina 4 = DRIEHOEKschakeling op 3x400V: elke spoel krijgt de volle 400V.
         bool isCorrect = true;
 
         foreach (var input in _ThirdQuestionText)
         {
-            string raw = input.text.Trim();
-
-            if (int.TryParse(raw, out int numberFilled) && numberFilled == 400)
+            if (TryParseVoltage(input.text, out int numberFilled) && numberFilled == 400)
             {
                 input.textComponent.color = Color.green;
             }
@@ -664,6 +659,18 @@ public void BtnHasUserStartedTheApp()
 
         _ThirdCorrectQuestion = isCorrect;
         if (_ThirdCorrectQuestion) StartCoroutine(WaitForUserReading(_FourthQuestionPage, _ThirdQuestionPage));
+    }
+
+    /// <summary>
+    /// Leest een ingevulde spanning, ook als de leerling de eenheid mee intikt (230V, 230 V, 230 volt).
+    /// </summary>
+    private static bool TryParseVoltage(string raw, out int value)
+    {
+        value = 0;
+        if (string.IsNullOrEmpty(raw)) return false;
+        string cleaned = raw.Replace("​", "").Trim().ToLowerInvariant();
+        cleaned = cleaned.Replace("volt", "").Replace("v", "").Replace(" ", "");
+        return int.TryParse(cleaned, out value);
     }
     
     public void CheckSixthpageAnswers()

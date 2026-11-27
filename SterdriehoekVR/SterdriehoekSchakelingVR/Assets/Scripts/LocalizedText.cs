@@ -35,6 +35,11 @@ public class LocalizedText : MonoBehaviour
     {
         if (string.IsNullOrEmpty(key) || _text == null) return;
 
+        // Nog niet ingelezen: de huidige tekst laten staan. Zodra het JSON-bestand
+        // geladen is, vuurt de LanguageManager OnLanguageChanged af en komen we terug.
+        var lm = LanguageManager.LanguageManagerSingleton;
+        if (lm == null || !lm.IsLoaded) return;
+
         _text.text = LanguageManager.LanguageManagerSingleton.GetTranslation(key);
     }
 }
