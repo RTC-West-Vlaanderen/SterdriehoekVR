@@ -42,9 +42,8 @@ public class IntroSceneController : MonoBehaviour
         MakeFade();
         SetFade(1f);
 
-        // de volgende scene laadt al op de achtergrond terwijl de film speelt
-        nextLoad = SceneManager.LoadSceneAsync(nextScene);
-        if (nextLoad != null) nextLoad.allowSceneActivation = false;
+        // De volgende scene pas na de film laden: op een headset laat achtergrondladen
+        // de film haperen (zwart beeld) en het beeld verspringen.
 
         if (audioSource != null)
         {
@@ -90,8 +89,7 @@ public class IntroSceneController : MonoBehaviour
             video.Stop();
         }
 
-        if (nextLoad != null) nextLoad.allowSceneActivation = true;
-        else SceneManager.LoadSceneAsync(nextScene);
+        nextLoad = SceneManager.LoadSceneAsync(nextScene);
     }
 
     void MakeFade()
