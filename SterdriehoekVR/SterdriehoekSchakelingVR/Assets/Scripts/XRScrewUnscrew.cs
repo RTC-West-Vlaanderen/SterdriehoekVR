@@ -28,6 +28,16 @@ public class XRScrewUnscrew : MonoBehaviour
     {
         get { return !screwVisual.gameObject.activeSelf; }
     }
+
+    /// <summary>Hoe ver de schroef al losgedraaid is: 0 = nog niets, 1 = eruit.</summary>
+    public float Progress
+    {
+        get
+        {
+            if (IsScrewRemoved) return 1f;
+            return Mathf.Clamp01(Mathf.Abs(accumulatedRotation) / Mathf.Max(1f, turnsToRemove * degreesPerTurn));
+        }
+    }
     
     private void Start()
     {

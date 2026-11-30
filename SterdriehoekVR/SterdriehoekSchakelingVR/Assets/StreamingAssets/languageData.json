@@ -116,6 +116,11 @@
     {"key": "tut_answer_right", "nl": "Juist! Goed gedaan.", "fr": "Correct ! Bien joué."},
     {"key": "sign_teststation", "nl": "INDUSTRIES · TESTSTATION", "fr": "INDUSTRIES · STATION D'ESSAI"},
     {"key": "hint_start_title", "nl": "Welkom bij Motrex", "fr": "Bienvenue chez Motrex"},
-    {"key": "hint_start_body", "nl": "Teleporteer naar de werkbank bij het bord en druk op Start om de oefening te beginnen.", "fr": "Téléporte-toi vers l'établi près du tableau et appuie sur Start pour commencer l'exercice."}
+    {"key": "hint_start_body", "nl": "Teleporteer naar de werkbank bij het bord en druk op Start om de oefening te beginnen.", "fr": "Téléporte-toi vers l'établi près du tableau et appuie sur Start pour commencer l'exercice."},
+    {"key": "cell_tested", "nl": "GETEST", "fr": "TESTÉS"},
+    {"key": "cell_in", "nl": "AANVOER", "fr": "ENTRÉE"},
+    {"key": "cell_test", "nl": "TEST", "fr": "TEST"},
+    {"key": "cell_out", "nl": "GOEDGEKEURD", "fr": "APPROUVÉ"},
+    {"key": "hint_screw_body", "nl": "De schroevendraaiers staan al op de schroeven. Neem er een vast met de grijpknop en draai je pols tegen de klok in tot de schroef loskomt. Doe dit voor alle vier de schroeven.", "fr": "Les tournevis sont déjà placés sur les vis. Saisis-en un avec le bouton de préhension et tourne ton poignet dans le sens inverse des aiguilles d’une montre jusqu’à ce que la vis se détache. Fais-le pour les quatre vis."}
   ]
 }

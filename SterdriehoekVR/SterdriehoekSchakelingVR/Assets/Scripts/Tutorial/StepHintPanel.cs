@@ -38,6 +38,19 @@ namespace Sterdriehoek.Tutorial
             [Tooltip("Knoppen op de controller die blauw oplichten zolang deze uitleg open staat.")]
             public ControllerButtons highlight;
 
+            [Tooltip("Seconden dat de vraagpagina al open moet staan voor deze uitleg verschijnt, " +
+                     "zodat de leerling eerst de vraag kan lezen en beluisteren.")]
+            public float delay = 10f;
+
+            [Tooltip("Optioneel: hier verschijnt het paneel voor deze uitleg (positie en draaiing). Leeg = vaste plek.")]
+            public Transform anchor;
+
+            [Tooltip("Optioneel: deze uitleg enkel tonen als de leerling met deze schroeven nog (bijna) niets gedaan heeft.")]
+            public XRScrewUnscrew[] onlyIfScrewsUntouched;
+
+            [Tooltip("Gemiddelde voortgang van die schroeven waarboven de uitleg niet meer nodig is (0..1).")]
+            [Range(0f, 1f)] public float untouchedBelow = 0.15f;
+
             [HideInInspector] public bool alreadyShown;
         }
 
@@ -58,9 +71,16 @@ namespace Sterdriehoek.Tutorial
         [Tooltip("Elke uitleg maar één keer tonen per sessie.")]
         [SerializeField] private bool _onlyOnce = true;
 
+        [Tooltip("Andere stemmen (bv. de vragen op het bord). De uitleg wacht tot die zwijgen " +
+                 "en pauzeert haar eigen stem als er toch een begint. Leeg = audio van de GameManager.")]
+        [SerializeField] private AudioSource[] _otherVoices;
+
         private const string KeyClose = "tut_btn_close";
 
         private Hint _current;
+        private Transform _homePose;
+        private bool _pausedForOther;
+        private readonly Dictionary<Hint, float> _pageActiveSince = new Dictionary<Hint, float>();
 
         private void Awake()
         {
@@ -69,25 +89,68 @@ namespace Sterdriehoek.Tutorial
             _voiceSource.playOnAwake = false;
             _voiceSource.spatialBlend = 0f;
 
+            if (_otherVoices == null || _otherVoices.Length == 0)
+            {
+                var gm = FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
+                if (gm != null) _otherVoices = gm.GetComponents<AudioSource>();
+            }
+
             if (_panel != null) _panel.SetActive(false);
         }
 
         private void OnEnable() { LanguageManager.OnLanguageChanged += RefreshTexts; }
         private void OnDisable() { LanguageManager.OnLanguageChanged -= RefreshTexts; }
 
+        private bool OtherVoiceSpeaking()
+        {
+            if (_otherVoices == null) return false;
+            foreach (var s in _otherVoices)
+                if (s != null && s != _voiceSource && s.isPlaying) return true;
+            return false;
+        }
+
         private void Update()
         {
-            if (_current != null) return;
+            if (_current != null)
+            {
+                // Nooit samen praten: begint het bord te spreken, dan wacht de uitleg even.
+                if (_voiceSource == null) return;
+                bool other = OtherVoiceSpeaking();
+                if (other && _voiceSource.isPlaying) { _voiceSource.Pause(); _pausedForOther = true; }
+                else if (!other && _pausedForOther) { _voiceSource.UnPause(); _pausedForOther = false; }
+                return;
+            }
 
             foreach (var h in _hints)
             {
                 if (h == null || h.triggerPage == null) continue;
                 if (_onlyOnce && h.alreadyShown) continue;
-                if (!h.triggerPage.activeInHierarchy) continue;
+                if (!h.triggerPage.activeInHierarchy) { _pageActiveSince.Remove(h); continue; }
+
+                // Eerst de vraag laten lezen en uitspreken, pas daarna de uitleg tonen.
+                float since;
+                if (!_pageActiveSince.TryGetValue(h, out since)) { since = Time.time; _pageActiveSince[h] = since; }
+                if (Time.time - since < h.delay) continue;
+                if (OtherVoiceSpeaking()) continue;
+
+                // Is de leerling al goed bezig met de schroeven? Dan is deze uitleg overbodig.
+                if (h.onlyIfScrewsUntouched != null && h.onlyIfScrewsUntouched.Length > 0
+                    && ScrewProgress(h.onlyIfScrewsUntouched) >= h.untouchedBelow)
+                {
+                    h.alreadyShown = true;
+                    continue;
+                }
 
                 Show(h);
                 return;
             }
+        }
+
+        private static float ScrewProgress(XRScrewUnscrew[] screws)
+        {
+            float sum = 0f; int n = 0;
+            foreach (var s in screws) if (s != null) { sum += s.Progress; n++; }
+            return n == 0 ? 0f : sum / n;
         }
 
         private void Show(Hint h)
@@ -95,7 +158,13 @@ namespace Sterdriehoek.Tutorial
             _current = h;
             h.alreadyShown = true;
 
-            if (_panel != null) _panel.SetActive(true);
+            if (_panel != null)
+            {
+                if (_homePose == null) { _homePose = new GameObject("HintPanelHome").transform; _homePose.SetPositionAndRotation(_panel.transform.position, _panel.transform.rotation); }
+                var pose = h.anchor != null ? h.anchor : _homePose;
+                _panel.transform.SetPositionAndRotation(pose.position, pose.rotation);
+                _panel.SetActive(true);
+            }
             RefreshTexts();
 
             var highlighter = ControllerHighlighter.Instance;
@@ -114,6 +183,7 @@ namespace Sterdriehoek.Tutorial
             bool isFrench = LanguageManager.LanguageManagerSingleton != null
                             && LanguageManager.LanguageManagerSingleton.IsFrench;
             AudioClip voice = isFrench ? h.voiceFR : h.voiceNL;
+            _pausedForOther = false;
             if (_voiceSource != null)
             {
                 _voiceSource.Stop();

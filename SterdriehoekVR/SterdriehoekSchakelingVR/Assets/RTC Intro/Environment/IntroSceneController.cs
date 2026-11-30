@@ -26,6 +26,14 @@ public class IntroSceneController : MonoBehaviour
     bool ended;
     bool failed;
 
+    AsyncOperation nextLoad;
+
+    void Awake()
+    {
+        // meteen beginnen met laden, zodat de film niet op zich laat wachten
+        if (video != null && clips != null && clips.Length > 0) { video.clip = clips[0]; video.Prepare(); }
+    }
+
     IEnumerator Start()
     {
         foreach (var g in disableDuringIntro)
@@ -33,6 +41,10 @@ public class IntroSceneController : MonoBehaviour
 
         MakeFade();
         SetFade(1f);
+
+        // de volgende scene laadt al op de achtergrond terwijl de film speelt
+        nextLoad = SceneManager.LoadSceneAsync(nextScene);
+        if (nextLoad != null) nextLoad.allowSceneActivation = false;
 
         if (audioSource != null)
         {
@@ -50,14 +62,13 @@ public class IntroSceneController : MonoBehaviour
         {
             ended = false;
             failed = false;
-            video.clip = list[i];
+            if (video.clip != list[i] || !video.isPrepared) { video.clip = list[i]; video.Prepare(); }
             if (audioSource != null) audioSource.volume = volume;
-            video.Prepare();
             float timeout = 10f;
             while (!video.isPrepared && !failed && timeout > 0f) { timeout -= Time.unscaledDeltaTime; yield return null; }
             if (!video.isPrepared) continue;   // skip a film that cannot be loaded, carry on with the next
 
-            yield return new WaitForSeconds(i == 0 ? 0.4f : gap);
+            if (i > 0) yield return new WaitForSeconds(gap);
             video.Play();
             for (float t = 0f; t < fadeIn; t += Time.unscaledDeltaTime)
             {
@@ -79,7 +90,8 @@ public class IntroSceneController : MonoBehaviour
             video.Stop();
         }
 
-        SceneManager.LoadSceneAsync(nextScene);
+        if (nextLoad != null) nextLoad.allowSceneActivation = true;
+        else SceneManager.LoadSceneAsync(nextScene);
     }
 
     void MakeFade()

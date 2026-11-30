@@ -600,6 +600,7 @@ public class TutorialCapture : MonoBehaviour
             case "teleport": ApplyTeleport(t, R, F); break;
             case "grab": ApplyGrab(t, R, F, false); break;
             case "screw": ApplyGrab(t, R, F, true); break;
+            case "twist": ApplyTwist(t, R, F); break;
             case "place": ApplyPlace(t, R, F); break;
             case "flyover": ApplyFlyover(t); break;
             default: ApplyButton(t, R, F); break;
@@ -766,6 +767,56 @@ public class TutorialCapture : MonoBehaviour
     /// voorwerp komt mee. Met screwMode draait de pols daarna rond alsof je schroeft,
     /// en komt de schroef stukje bij beetje los.
     /// </summary>
+    /// <summary>
+    /// De schroevendraaier staat al op de schroef: de hand neemt de handgreep vast en draait
+    /// de pols tegen de klok in. Schroevendraaier en schroef komen daarbij langzaam omhoog.
+    /// </summary>
+    void ApplyTwist(float t, Vector3 R, Vector3 F)
+    {
+        if (grabObject == null) return;
+
+        float reachEnd = 1.8f, gripAt = 2.1f, spinStart = 2.6f;
+        float spinSpan = Mathf.Max(0.1f, duration - 0.8f - spinStart);
+        float u = Mathf.Clamp01((t - spinStart) / spinSpan);
+        float angle = -u * screwTurns * 360f;                   // tegen de klok in, van boven gezien
+        Vector3 rise = screwOutDirection * u;
+
+        // handgreep = bovenste deel van de schroevendraaier
+        var rends = grabObject.GetComponentsInChildren<Renderer>(true);
+        Bounds b = rends.Length > 0 ? rends[0].bounds : new Bounds(grabStartPos, Vector3.one * 0.1f);
+        if (t <= 0.05f) { foreach (var r in rends) b.Encapsulate(r.bounds); twistGrip = new Vector3(b.center.x, b.max.y - b.size.y * 0.18f, b.center.z) - grabStartPos; }
+        Vector3 axisPoint = grabStartPos + new Vector3(twistGrip.x, 0f, twistGrip.z);
+        Vector3 grip = grabStartPos + twistGrip + rise;
+
+        Quaternion spin = Quaternion.AngleAxis(angle, Vector3.up);
+        Vector3 flatF = F; flatF.y = 0f; flatF.Normalize();
+        Quaternion baseRot = Quaternion.LookRotation((flatF * 0.55f + Vector3.down * 0.85f).normalized, flatF);
+        Vector3 handAtGrip = grip + spin * (-flatF * 0.045f + Vector3.up * 0.035f);
+
+        Vector3 rest = camPos + R * 0.26f + Vector3.down * 0.62f + F * 0.26f;
+        Vector3 handPos = Vector3.Lerp(rest, handAtGrip, Ease(t / reachEnd));
+        Quaternion handRot = Quaternion.Slerp(Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(20f, 0f, 0f), spin * baseRot, Ease(t / reachEnd));
+
+        PressTrigger(Ease((t - gripAt) / 0.4f));
+
+        rc.position = handPos;
+        rc.rotation = handRot;
+        lc.position = camPos + R * -0.24f + Vector3.down * 0.45f + F * 0.22f;
+        lc.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(-40f, 0f, 0f);
+
+        // schroevendraaier draait rond zijn eigen as en komt met de schroef mee omhoog
+        grabObject.rotation = spin * grabStartRot;
+        grabObject.position = axisPoint + spin * (grabStartPos - axisPoint) + rise;
+        if (placeTarget != null)
+        {
+            placeTarget.position = placeStartPos + rise;
+        }
+        ShowRay(false, Vector3.zero, Vector3.zero);
+        PlaceCamera(0f, t);
+    }
+
+    Vector3 twistGrip;
+
     void ApplyGrab(float t, Vector3 R, Vector3 F, bool screwMode)
     {
         if (grabObject == null) return;

@@ -987,6 +987,10 @@ PrefabInstance:
       propertyPath: m_CastDistance
       value: 25
       objectReference: {fileID: 0}
+    - target: {fileID: 3051491437750746931, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3997160942596605598, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_LocalScale.x
       value: 1
@@ -1235,6 +1239,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 455ef821a5429de4baeed61fa958acbc, type: 2}
+    - target: {fileID: 8756757112092589528, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8806329115733545877, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_Name
       value: XR Origin Hands (XR Rig)
@@ -4098,8 +4106,8 @@ MonoBehaviour:
   clips:
   - {fileID: 32900000, guid: 1a780a8ad3dd971439112e2307d76729, type: 3}
   nextScene: TutorialScene
-  fadeIn: 1.4
-  fadeOut: 1.2
+  fadeIn: 0.5
+  fadeOut: 0.7
   gap: 0.5
   disableDuringIntro:
   - {fileID: 452995248}

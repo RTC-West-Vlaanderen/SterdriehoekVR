@@ -19,9 +19,44 @@ public class ConnectorScript : MonoBehaviour
     private Material _originalMaterial;
     private bool _locked = false;
 
+    private XRSocketInteractor _socket;
+
     private void Awake()
     {
         if (_meshRenderer != null) _originalMaterial = _meshRenderer.sharedMaterial;
+
+        // De trigger is zelf een XR-socket die de brug vastklikt. Zodra de socket de brug
+        // vastheeft, kleurt de socket groen (juist) of rood (fout).
+        _socket = GetComponent<XRSocketInteractor>();
+        if (_socket != null)
+        {
+            _socket.selectEntered.AddListener(OnSocketSelected);
+            _socket.selectExited.AddListener(OnSocketReleased);
+        }
+    }
+
+    private void OnSocketSelected(SelectEnterEventArgs args)
+    {
+        var go = (args.interactableObject as Component)?.gameObject;
+        if (go == null || !go.CompareTag(_NeededName)) return;
+        if (!_IsTriggerd) ActivateConnector();
+    }
+
+    private void OnSocketReleased(SelectExitEventArgs args)
+    {
+        if (_locked || !_IsTriggerd) return;
+        _IsTriggerd = false;
+        if (_meshRenderer != null && _originalMaterial != null)
+            _meshRenderer.sharedMaterial = _originalMaterial;
+    }
+
+    /// <summary>Wordt de brug vastgehouden door een hand (niet door deze socket)?</summary>
+    private bool HeldByHand(XRGrabInteractable grab)
+    {
+        if (grab == null || !grab.isSelected) return false;
+        foreach (var i in grab.interactorsSelecting)
+            if (!(i is XRSocketInteractor)) return true;
+        return false;
     }
 
     /// <summary>Wordt door de GameManager aangeroepen als alle bruggen juist zitten (resetten niet meer mogelijk).</summary>
@@ -77,7 +112,7 @@ public class ConnectorScript : MonoBehaviour
         if (other.gameObject.CompareTag(_NeededName) && !_IsTriggerd)
         {
             // Check if connector is not being grabbed
-            bool isBeingGrabbed = _grabInteractable != null && _grabInteractable.isSelected;
+            bool isBeingGrabbed = HeldByHand(_grabInteractable);
 
             if (!isBeingGrabbed)
             {
@@ -99,8 +134,10 @@ private void OnTriggerExit(Collider other)
                 _grabInteractable = null;
             }
 
-            // Brug weggehaald: feedback (rood/groen) en telling terugzetten zodat de leerling opnieuw kan proberen
-            if (!_locked && _IsTriggerd)
+            // Brug weggehaald: feedback (rood/groen) en telling terugzetten zodat de leerling opnieuw kan proberen.
+            // Zit de brug nog vast in deze socket, dan is ze niet weggehaald.
+            bool stillInSocket = _socket != null && _socket.hasSelection;
+            if (!_locked && _IsTriggerd && !stillInSocket)
             {
                 _IsTriggerd = false;
                 if (_meshRenderer != null && _originalMaterial != null)
@@ -126,12 +163,12 @@ private void OnTriggerExit(Collider other)
         _IsTriggerd = true;
         Debug.Log("CableTriggerScript: Activated " + _NeededName + " | Wrong: " + _WrongConnector);
         
-        if (_Bolt != null)
+        if (_meshRenderer != null && _material != null)
         {
-            if (_meshRenderer != null)
-                _meshRenderer.material = _material;
-            _Bolt.SetActive(true);
+            _meshRenderer.sharedMaterial = _material;
+            _meshRenderer.enabled = true;
         }
+        if (_Bolt != null) _Bolt.SetActive(true);
     }
 
     private void OnDestroy()
