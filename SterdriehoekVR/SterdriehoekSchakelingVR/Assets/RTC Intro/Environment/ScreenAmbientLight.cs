@@ -13,6 +13,8 @@ public class ScreenAmbientLight : MonoBehaviour
     public float intensityScale = 2.2f;
     public float smoothing = 6f;
     public float interval = 0.08f;
+    [Tooltip("Wordt door de intro gebruikt om het licht mee te laten vervagen (0..1).")]
+    [HideInInspector] public float brightness = 1f;
 
     const int W = 10, H = 4;
     RenderTexture small;
@@ -45,7 +47,7 @@ public class ScreenAmbientLight : MonoBehaviour
             var c = Color.Lerp(lights[i].color, target[i], 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime));
             lights[i].color = new Color(c.r, c.g, c.b, 1f);
             float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-            lights[i].intensity = lum * intensityScale;
+            lights[i].intensity = lum * intensityScale * brightness;
         }
     }
 

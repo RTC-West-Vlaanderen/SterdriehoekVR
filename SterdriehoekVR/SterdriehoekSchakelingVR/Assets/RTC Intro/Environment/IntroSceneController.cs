@@ -92,32 +92,53 @@ public class IntroSceneController : MonoBehaviour
         nextLoad = SceneManager.LoadSceneAsync(nextScene);
     }
 
+    // Vroeger hing hier een half doorzichtig zwart vlak voor de camera. Op de headset ontbrak
+    // daarvoor de doorzichtige shadervariant, waardoor het vlak volledig zwart bleef terwijl de
+    // film speelde. Nu vervaagt het filmdoek zelf (en het licht dat het afgeeft): ondoorzichtige
+    // materialen, dus geen speciale shadervariant nodig.
+    [Tooltip("Renderers van het filmdoek en zijn weerspiegeling; leeg = automatisch zoeken.")]
+    public Renderer[] fadeRenderers;
+    public ScreenAmbientLight ambientLight;
+
+    MaterialPropertyBlock fadeBlock;
+    Color[] baseColors;
+
     void MakeFade()
     {
-        var cam = Camera.main;
-        if (cam == null) return;
-        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Destroy(quad.GetComponent<Collider>());
-        quad.name = "IntroFade";
-        quad.transform.SetParent(cam.transform, false);
-        quad.transform.localPosition = new Vector3(0f, 0f, cam.nearClipPlane + 0.1f);
-        quad.transform.localScale = new Vector3(4f, 4f, 1f);
-        var rend = quad.GetComponent<Renderer>();
-        fadeMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        fadeMat.SetFloat("_Surface", 1f);
-        fadeMat.SetFloat("_ZWrite", 0f);
-        fadeMat.SetFloat("_Cull", 0f);
-        fadeMat.SetFloat("_SrcBlend", 5f);
-        fadeMat.SetFloat("_DstBlend", 10f);
-        fadeMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        fadeMat.renderQueue = 4000;
-        rend.sharedMaterial = fadeMat;
-        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        rend.receiveShadows = false;
+        if (fadeRenderers == null || fadeRenderers.Length == 0)
+        {
+            var list = new System.Collections.Generic.List<Renderer>();
+            foreach (var n in new[] { "Cinema Screen", "Screen Reflection" })
+            {
+                var go = GameObject.Find(n);
+                if (go != null && go.GetComponent<Renderer>() != null) list.Add(go.GetComponent<Renderer>());
+            }
+            fadeRenderers = list.ToArray();
+        }
+        if (ambientLight == null) ambientLight = FindFirstObjectByType<ScreenAmbientLight>();
+
+        fadeBlock = new MaterialPropertyBlock();
+        baseColors = new Color[fadeRenderers.Length];
+        for (int i = 0; i < fadeRenderers.Length; i++)
+        {
+            var m = fadeRenderers[i].sharedMaterial;
+            baseColors[i] = m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+        }
     }
 
+    /// <summary>0 = volledig zichtbaar, 1 = zwart.</summary>
     void SetFade(float a)
     {
-        if (fadeMat != null) fadeMat.SetColor("_BaseColor", new Color(0f, 0f, 0f, a));
+        float k = 1f - Mathf.Clamp01(a);
+        if (fadeRenderers != null)
+            for (int i = 0; i < fadeRenderers.Length; i++)
+            {
+                if (fadeRenderers[i] == null) continue;
+                fadeRenderers[i].GetPropertyBlock(fadeBlock);
+                var c = baseColors[i] * k; c.a = 1f;
+                fadeBlock.SetColor("_BaseColor", c);
+                fadeRenderers[i].SetPropertyBlock(fadeBlock);
+            }
+        if (ambientLight != null) ambientLight.brightness = k;
     }
 }
