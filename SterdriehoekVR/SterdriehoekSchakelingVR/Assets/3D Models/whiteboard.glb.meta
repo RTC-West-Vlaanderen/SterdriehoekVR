@@ -16,7 +16,7 @@ ScriptedImporter:
   _generateColliders: 0
   _addColliders: 0
   _swapUvs: 0
-  _generateLightmapUVs: 0
+  _generateLightmapUVs: 1
   _importBlendShapeNames: 1
   _blendShapeFrameWeight:
     _option: 0
@@ -47,11 +47,11 @@ ScriptedImporter:
 '
   optimizeGameObjects: 0
   materials:
-  - {instanceID: 0}
+  - {fileID: 1548137359316315261, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
   textures:
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
+  - {fileID: 6983701643236107813, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
+  - {fileID: 8022499087761476943, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
+  - {fileID: 5230624929818990856, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
   hasSceneData: 1
   hasAnimationData: 0
   hasMaterialData: 1
@@ -59,13 +59,13 @@ ScriptedImporter:
   animations: []
   _extensions: []
   _textures:
-  - texture: {instanceID: 0}
+  - texture: {fileID: 6983701643236107813, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
     shouldBeLinear: 0
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: 8022499087761476943, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: 5230624929818990856, guid: 6703d1c4a018ae148bd70195ea177277, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 1
   _mainAssetIdentifier: scenes/Sketchfab_Scene

@@ -16,7 +16,7 @@ ScriptedImporter:
   _generateColliders: 0
   _addColliders: 0
   _swapUvs: 0
-  _generateLightmapUVs: 0
+  _generateLightmapUVs: 1
   _importBlendShapeNames: 1
   _blendShapeFrameWeight:
     _option: 0
@@ -47,28 +47,28 @@ ScriptedImporter:
 '
   optimizeGameObjects: 0
   materials:
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
+  - {fileID: -8771166627424403242, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 6719245597448002910, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -7389849708375974559, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 1689485150190383496, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -876546973899608171, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 7576386722563338562, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 2828408366622226848, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 3926881955957057232, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 1548137359316315261, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -5368463564518188232, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 1722870311549211554, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -1250933379715204155, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
   textures:
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
-  - {instanceID: 0}
+  - {fileID: -8586539403031540314, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 2170412989877206152, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -4585960423393215246, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 3641829960033677979, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -9118372291718151245, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 3517424684426982542, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 5661854326818240171, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: 371866895018619635, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
+  - {fileID: -3864561643967259873, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
   hasSceneData: 1
   hasAnimationData: 0
   hasMaterialData: 1
@@ -76,31 +76,31 @@ ScriptedImporter:
   animations: []
   _extensions: []
   _textures:
-  - texture: {instanceID: 0}
+  - texture: {fileID: -8586539403031540314, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 1
-  - texture: {instanceID: 0}
+  - texture: {fileID: 2170412989877206152, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: -4585960423393215246, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 0
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: 3641829960033677979, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 1
-  - texture: {instanceID: 0}
+  - texture: {fileID: -9118372291718151245, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: 3517424684426982542, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 0
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: 5661854326818240171, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 1
-  - texture: {instanceID: 0}
+  - texture: {fileID: 371866895018619635, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 1
     shouldBeNormalMap: 0
-  - texture: {instanceID: 0}
+  - texture: {fileID: -3864561643967259873, guid: 84bc58c5f0916544095afa43540b1f8f, type: 3}
     shouldBeLinear: 0
     shouldBeNormalMap: 0
   _mainAssetIdentifier: scenes/Scene
