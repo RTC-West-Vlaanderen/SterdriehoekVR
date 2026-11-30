@@ -268,8 +268,46 @@ namespace Sterdriehoek.Tutorial
 
         public void Previous()
         {
-            if (_currentIndex <= 0) return;
+            if (_currentIndex < 0) return;
+
+            // Op de eerste stap brengt "vorige" je terug naar de taalkeuze,
+            // voor wie per ongeluk de verkeerde taal koos.
+            if (_currentIndex == 0)
+            {
+                BackToLanguage();
+                return;
+            }
             ShowStep(_currentIndex - 1);
+        }
+
+        private void BackToLanguage()
+        {
+            if (_celebrate != null) { StopCoroutine(_celebrate); _celebrate = null; }
+            StartTask(null);
+            if (_voiceSource != null) _voiceSource.Stop();
+            if (_videoPlayer != null) _videoPlayer.Stop();
+            _currentIndex = -1;
+            if (_tutorialPanel != null) _tutorialPanel.SetActive(false);
+            if (_languagePanel != null) _languagePanel.SetActive(true);
+            Highlight(_introHighlight);
+        }
+
+        [Header("Gelukt!")]
+        [Tooltip("Confetti die ontploft zodra een opdracht gelukt is.")]
+        [SerializeField] private ParticleSystem[] _confetti = new ParticleSystem[0];
+        [Tooltip("Even genieten van de confetti, daarna automatisch naar de volgende stap.")]
+        [SerializeField] private float _autoNextDelay = 1.8f;
+        [SerializeField] private AudioClip _successSound;
+
+        private Coroutine _celebrate;
+
+        private IEnumerator Celebrate(int stepIndex)
+        {
+            foreach (var c in _confetti) if (c != null) { c.Clear(); c.Play(); }
+            if (_successSound != null && _voiceSource != null) _voiceSource.PlayOneShot(_successSound);
+            yield return new WaitForSeconds(_autoNextDelay);
+            _celebrate = null;
+            if (_currentIndex == stepIndex && !_finished) Next();
         }
 
         /// <summary>Speelt video en voice-over van de huidige stap opnieuw af.</summary>
@@ -293,6 +331,7 @@ namespace Sterdriehoek.Tutorial
                 return;
             }
 
+            if (_celebrate != null) { StopCoroutine(_celebrate); _celebrate = null; }
             _currentIndex = Mathf.Clamp(index, 0, _activeSteps.Count - 1);
             _stepStartTime = Time.time;
 
@@ -305,8 +344,9 @@ namespace Sterdriehoek.Tutorial
             RefreshTexts();
             PlayStepMedia(step);
 
+            // ook op stap 1 actief: dan gaat het terug naar de taalkeuze
             if (_previousButton != null)
-                _previousButton.interactable = _currentIndex > 0;
+                _previousButton.interactable = true;
         }
 
         private void StartTask(TutorialTask task)
@@ -332,6 +372,10 @@ namespace Sterdriehoek.Tutorial
         {
             RefreshTexts();
             UpdatePanelPose();
+
+            // Opdracht gelukt: confetti en vanzelf door naar de volgende stap.
+            if (_activeTask != null && _activeTask.IsComplete && _celebrate == null)
+                _celebrate = StartCoroutine(Celebrate(_currentIndex));
         }
 
         private Transform _panelTarget;
@@ -443,13 +487,9 @@ namespace Sterdriehoek.Tutorial
                 }
             }
 
+            // enkel getallen, bv. "2/7"
             if (_stepCounterText != null)
-            {
-                string template = Translate(KeyCounter);
-                _stepCounterText.text = template
-                    .Replace("{0}", (_currentIndex + 1).ToString())
-                    .Replace("{1}", _activeSteps.Count.ToString());
-            }
+                _stepCounterText.text = (_currentIndex + 1) + "/" + _activeSteps.Count;
 
             bool isLastStep = _currentIndex >= _activeSteps.Count - 1;
             if (_previousLabel != null) _previousLabel.text = Translate(KeyPrevious);

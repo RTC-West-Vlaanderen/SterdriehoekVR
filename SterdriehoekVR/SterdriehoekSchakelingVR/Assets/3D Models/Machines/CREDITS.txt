@@ -1,0 +1,23 @@
+Machines in de tutorialhal - bron en licentie (Creative Commons Attribution, CC BY 4.0)
+
+Pers_Hydraulisch_Blauw.glb
+  "Electric Hydro Press" door bluoppVR
+  https://sketchfab.com/3d-models/8f4bd0b60353408d8b598a1de458f4b0
+  Aangepast: vereenvoudigd (minder driehoeken) en op ware grootte gezet.
+
+Persstation_Groen.glb
+  "hydraulicpressStation" door sneeky
+  https://sketchfab.com/3d-models/60fa8fdc21844122abe535b0d21a4a95
+  Aangepast: op ware grootte gezet, belicht materiaal in Unity.
+
+Draaibank_Groen.glb
+  "lathe machine" door giunjay
+  https://sketchfab.com/3d-models/6755d2b56bf8483b8ef7daa6f129a11e
+  Aangepast: op ware grootte gezet.
+
+Tafeldraaibank.glb
+  "Desk Lathe" door Ambiabstract
+  https://sketchfab.com/3d-models/7b7ef0cdefdf4a0d9e483a026af98fd2
+  Aangepast: op ware grootte gezet, texturen verkleind naar 1024 px.
+
+Licentie: https://creativecommons.org/licenses/by/4.0/

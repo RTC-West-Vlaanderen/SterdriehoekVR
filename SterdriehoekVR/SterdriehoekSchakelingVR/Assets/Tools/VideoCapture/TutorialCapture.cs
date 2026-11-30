@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
@@ -122,6 +122,16 @@ public class TutorialCapture : MonoBehaviour
 
     [Tooltip("Objecten die tijdens de opname juist zichtbaar gemaakt worden.")]
     public string[] showObjects;
+
+    [Header("Toetsenreeks (shot \"keys\")")]
+    [Tooltip("Objecten die na elkaar aangewezen en ingedrukt worden (invoerveld, toetsen, knoppen).")]
+    public string[] keySequence;
+    public float keyStart = 1.6f;
+    public float keyInterval = 1.0f;
+    [Tooltip("Naam van het toetsenbord dat na het openen op een vaste plek gezet wordt (leeg = niet verplaatsen).")]
+    public string keyboardObjectName = "";
+    public Vector3 keyboardPos;
+    public Vector3 keyboardEuler;
 
     [Header("Testbeelden in plaats van een volledige opname")]
     public float[] testTimes;
@@ -257,9 +267,11 @@ public class TutorialCapture : MonoBehaviour
         if (hideObjects != null)
             foreach (var n in hideObjects)
             {
-                var o = GameObject.Find(n);
-                if (o != null) o.SetActive(false);
-                else Debug.LogWarning("[TutorialCapture] Te verbergen object niet gevonden: " + n);
+                // alle objecten met deze naam (bv. meerdere tooltips), niet enkel het eerste
+                int hidden = 0;
+                foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (tr != null && tr.name == n && tr.gameObject.activeSelf) { tr.gameObject.SetActive(false); hidden++; }
+                if (hidden == 0) Debug.LogWarning("[TutorialCapture] Te verbergen object niet gevonden: " + n);
             }
         if (showObjects != null)
             foreach (var n in showObjects)
@@ -601,8 +613,10 @@ public class TutorialCapture : MonoBehaviour
             case "grab": ApplyGrab(t, R, F, false); break;
             case "screw": ApplyGrab(t, R, F, true); break;
             case "twist": ApplyTwist(t, R, F); break;
+            case "grab2": ApplyGrabTwoHands(t, R, F); break;
             case "place": ApplyPlace(t, R, F); break;
             case "flyover": ApplyFlyover(t); break;
+            case "keys": ApplyKeys(t, R, F); break;
             default: ApplyButton(t, R, F); break;
         }
     }
@@ -672,6 +686,89 @@ public class TutorialCapture : MonoBehaviour
 
         UpdateHighlight(z, press);
         PlaceCamera(z, t);
+    }
+
+    int keysFired = -1;
+    Vector3 keyAim;
+    bool keyAimSet;
+
+    static GameObject FindActiveByName(string name)
+    {
+        // eerst een aanklikbaar object (toets, knop, invoerveld) met die naam, anders eender welk
+        foreach (var sel in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Selectable>(FindObjectsSortMode.None))
+            if (sel.name == name && sel.gameObject.activeInHierarchy) return sel.gameObject;
+        foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            if (t.name == name && t.gameObject.activeInHierarchy) return t.gameObject;
+        return null;
+    }
+
+    /// <summary>
+    /// Toetsenreeks: de rechtercontroller wijst na elkaar elk object uit keySequence aan
+    /// en drukt het echt in (invoerveld krijgt focus, toets/knop krijgt een klik).
+    /// </summary>
+    void ApplyKeys(float t, Vector3 R, Vector3 F)
+    {
+        Vector3 aimPos = camPos + R * 0.20f + Vector3.down * 0.22f + F * 0.30f;
+        Vector3 restPos = camPos + R * 0.30f + Vector3.down * 0.55f + F * 0.26f;
+
+        int n = keySequence != null ? keySequence.Length : 0;
+        int idx = Mathf.Clamp(Mathf.FloorToInt((t - keyStart) / keyInterval), 0, Mathf.Max(0, n - 1));
+        float local = n > 0 ? Mathf.Clamp01((t - keyStart - idx * keyInterval) / keyInterval) : 0f;
+
+        Vector3 want = target;
+        if (n > 0)
+        {
+            var go = FindActiveByName(keySequence[idx]);
+            if (go != null) want = go.transform.position;
+        }
+        if (!keyAimSet) { keyAim = want; keyAimSet = true; }
+        keyAim = Vector3.Lerp(keyAim, want, 1f - Mathf.Exp(-Time.deltaTime * 9f));
+
+        float k = Ease(t / 1.3f);
+        Quaternion aimRot = Quaternion.LookRotation((keyAim - aimPos).normalized, Vector3.up);
+        Quaternion restRot = aimRot * Quaternion.Euler(-50f, 25f, 0f);
+        rc.position = Vector3.Lerp(restPos, aimPos, k);
+        rc.rotation = Quaternion.Slerp(restRot, aimRot, k);
+
+        Vector3 lAim = camPos + R * -0.21f + Vector3.down * 0.30f + F * 0.30f;
+        lc.position = lAim + Vector3.down * 0.25f * (1f - k);
+        lc.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(-50f, 0f, 0f);
+
+        ShowRay(Ease((t - 0.9f) / 0.4f) > 0.5f, rc.position, keyAim);
+
+        // trekker in het midden van elk venster; op de piek wordt het object echt ingedrukt
+        float press = 0f;
+        if (n > 0 && t >= keyStart && t < keyStart + n * keyInterval)
+            press = Ease((local - 0.45f) / 0.12f) * (1f - Ease((local - 0.70f) / 0.12f));
+        PressTrigger(press);
+
+        if (n > 0 && t >= keyStart && local >= 0.58f && keysFired < idx)
+        {
+            keysFired = idx;
+            var go = FindActiveByName(keySequence[idx]);
+            if (go != null)
+            {
+                var input = go.GetComponent<TMPro.TMP_InputField>();
+                if (input != null) { input.Select(); input.ActivateInputField(); }
+                else
+                {
+                    var es = UnityEngine.EventSystems.EventSystem.current;
+                    var ev = new UnityEngine.EventSystems.PointerEventData(es) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left };
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(go, ev, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(go, ev, UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(go, ev, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                }
+            }
+        }
+
+        if (!string.IsNullOrEmpty(keyboardObjectName))
+        {
+            var kb = FindActiveByName(keyboardObjectName);
+            if (kb != null) { kb.transform.position = keyboardPos; kb.transform.rotation = Quaternion.Euler(keyboardEuler); }
+        }
+
+        UpdateHighlight(0f, press);
+        PlaceCamera(0f, t);
     }
 
     /// <summary>
@@ -816,6 +913,50 @@ public class TutorialCapture : MonoBehaviour
     }
 
     Vector3 twistGrip;
+
+    /// <summary>
+    /// Een zwaar voorwerp met twee handen: beide controllers komen links en rechts tegen het
+    /// voorwerp, knijpen tegelijk de grijpknop in, tillen het op en zetten het op placeTarget.
+    /// </summary>
+    void ApplyGrabTwoHands(float t, Vector3 R, Vector3 F)
+    {
+        if (grabObject == null) return;
+        float reachEnd = 2.0f, gripAt = 2.3f, carryStart = 2.9f, carryEnd = duration - 1.6f;
+
+        var rends = grabObject.GetComponentsInChildren<Renderer>(true);
+        Bounds b = rends.Length > 0 ? rends[0].bounds : new Bounds(grabStartPos, Vector3.one * 0.2f);
+        foreach (var r in rends) b.Encapsulate(r.bounds);
+        Vector3 centerOffset = b.center - grabObject.position;
+        float halfW = Mathf.Max(b.extents.x, b.extents.z) * 0.85f;
+
+        Vector3 flatR = R; flatR.y = 0f; flatR.Normalize();
+        Vector3 start = grabStartPos;
+        Vector3 end = placeTarget != null ? placeTarget.position + Vector3.up * 0.03f : start + F * 0.3f;
+
+        float carry = Ease((t - carryStart) / Mathf.Max(0.1f, carryEnd - carryStart));
+        Vector3 objPos = Vector3.Lerp(start, end, carry) + Vector3.up * (0.22f * Mathf.Sin(carry * Mathf.PI));
+        if (t >= carryStart) { grabObject.position = objPos; grabObject.rotation = grabStartRot; }
+        else { grabObject.position = start; grabObject.rotation = grabStartRot; }
+
+        Vector3 c = grabObject.position + centerOffset;
+        Vector3 rAt = c + flatR * (halfW + 0.03f) - F * 0.02f;
+        Vector3 lAt = c - flatR * (halfW + 0.03f) - F * 0.02f;
+        Vector3 rRest = camPos + R * 0.26f + Vector3.down * 0.62f + F * 0.26f;
+        Vector3 lRest = camPos - R * 0.26f + Vector3.down * 0.62f + F * 0.26f;
+        float reach = Ease(t / reachEnd);
+        // na het neerzetten laten beide handen los en gaan iets terug
+        float release = Ease((t - carryEnd - 0.4f) / 0.6f);
+        rc.position = Vector3.Lerp(Vector3.Lerp(rRest, rAt, reach), rAt + flatR * 0.08f + Vector3.up * 0.05f, release);
+        lc.position = Vector3.Lerp(Vector3.Lerp(lRest, lAt, reach), lAt - flatR * 0.08f + Vector3.up * 0.05f, release);
+        rc.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(20f, 0f, 70f);
+        lc.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(20f, 0f, -70f);
+
+        float grip = Ease((t - gripAt) / 0.4f) * (1f - release);
+        PressTrigger(grip);
+
+        ShowRay(false, Vector3.zero, Vector3.zero);
+        PlaceCamera(0f, t);
+    }
 
     void ApplyGrab(float t, Vector3 R, Vector3 F, bool screwMode)
     {

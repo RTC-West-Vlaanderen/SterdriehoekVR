@@ -19,8 +19,16 @@ namespace Sterdriehoek.Tutorial
         [Tooltip("Pool van motoren (minstens aanvoerplaatsen + motoren per doos + 1).")]
         [SerializeField] private Transform[] _parts;
 
+        [Header("Aanvoerband")]
+        [Tooltip("Punt in de muuropening waar nieuwe motoren de band op komen.")]
+        [SerializeField] private Transform _infeedEntry;
+        [Tooltip("Einde van de band: hier neemt de cobot de motor.")]
+        [SerializeField] private Transform _infeedPick;
+        [SerializeField] private float _beltSpeed = 0.22f;
+        [SerializeField] private float _queueSpacing = 0.24f;
+        [SerializeField] private int _queueLength = 3;
+
         [Header("Plaatsen")]
-        [SerializeField] private Transform[] _infeedSpots;
         [SerializeField] private Transform _testSpot;
 
         [Header("Doos")]
@@ -57,20 +65,20 @@ namespace Sterdriehoek.Tutorial
         private int _tested;
 
         private readonly Queue<Transform> _pool = new Queue<Transform>();
-        private Transform[] _onInfeed;
+        private readonly List<Transform> _onBelt = new List<Transform>();
         private Transform _box;
         private int _boxIndex;
         private readonly List<Transform> _inBox = new List<Transform>();
 
         private void Start()
         {
-            if (_arm == null || _parts == null || _parts.Length == 0 || _testSpot == null || _infeedSpots == null
+            if (_arm == null || _parts == null || _parts.Length == 0 || _testSpot == null || _infeedEntry == null || _infeedPick == null
                 || _boxes == null || _boxes.Length == 0 || _boxSpot == null || _wallPoint == null) { enabled = false; return; }
 
             _partRotation = _parts[0].rotation;
             foreach (var p in _parts) { p.gameObject.SetActive(false); _pool.Enqueue(p); }
-            _onInfeed = new Transform[_infeedSpots.Length];
-            for (int i = 0; i < _infeedSpots.Length; i++) _onInfeed[i] = Spawn(_infeedSpots[i].position);
+            // bij de start staat de band al vol, zodat er meteen iets te doen is
+            for (int i = 0; i < _queueLength; i++) { var p = Spawn(QueueSlot(i)); if (p != null) _onBelt.Add(p); }
 
             foreach (var b in _boxes) b.gameObject.SetActive(false);
             _box = _boxes[0];
@@ -108,15 +116,23 @@ namespace Sterdriehoek.Tutorial
             int slot = 0;
             while (true)
             {
-                // volgende motor van de aanvoer
-                int from = -1;
-                for (int i = 0; i < _onInfeed.Length; i++) if (_onInfeed[i] != null) { from = i; break; }
-                if (from < 0) { yield return new WaitForSeconds(0.5f); continue; }
+                // wachten tot de voorste motor aan het einde van de band staat
+                while (_onBelt.Count == 0 || (_onBelt[0].position - _infeedPick.position).sqrMagnitude > 0.0001f)
+                    yield return null;
 
-                var part = _onInfeed[from];
-                _onInfeed[from] = null;
-                yield return Transfer(part, _infeedSpots[from].position, _testSpot.position, _clearance);
-                StartCoroutine(Refill(from));
+                var part = _onBelt[0];
+                yield return MoveTo(Above(_infeedPick.position, _clearance));
+                yield return MoveTo(Grip(_infeedPick.position));
+                yield return Gripper(1f);
+                _onBelt.RemoveAt(0);               // de band schuift nu door
+                _carried = part;
+                yield return MoveTo(Above(_infeedPick.position, _clearance));
+                yield return MoveTo(Above(_testSpot.position, _clearance));
+                yield return MoveTo(Grip(_testSpot.position));
+                _carried = null;
+                part.SetPositionAndRotation(_testSpot.position, _partRotation);
+                yield return Gripper(0f);
+                yield return MoveTo(Above(_testSpot.position, _clearance));
 
                 // testen
                 for (float t = 0f; t < _testSeconds; t += Time.deltaTime)
@@ -145,16 +161,32 @@ namespace Sterdriehoek.Tutorial
             }
         }
 
-        private IEnumerator Refill(int index)
+        /// <summary>Plaats i in de wachtrij: 0 = grijpplaats, verder richting muur.</summary>
+        private Vector3 QueueSlot(int i)
         {
-            yield return new WaitForSeconds(2.5f);
-            var p = Spawn(_infeedSpots[index].position);
-            if (p == null) yield break;
-            // nieuwe motor schuift zacht in beeld
-            Vector3 full = p.localScale;
-            for (float t = 0f; t < 0.5f; t += Time.deltaTime) { p.localScale = full * Mathf.SmoothStep(0.2f, 1f, t / 0.5f); yield return null; }
-            p.localScale = full;
-            _onInfeed[index] = p;
+            Vector3 dir = (_infeedPick.position - _infeedEntry.position).normalized;
+            return _infeedPick.position - dir * (_queueSpacing * i);
+        }
+
+        /// <summary>
+        /// De aanvoerband: motoren rijden aan een vaste snelheid naar hun plaats in de wachtrij.
+        /// Is er achteraan plaats, dan komt er een nieuwe motor door de muuropening binnen.
+        /// </summary>
+        private void UpdateBelt()
+        {
+            float step = _beltSpeed * Time.deltaTime;
+            for (int i = 0; i < _onBelt.Count; i++)
+            {
+                var p = _onBelt[i];
+                p.position = Vector3.MoveTowards(p.position, QueueSlot(i), step);
+            }
+
+            if (_onBelt.Count < _queueLength && _pool.Count > 0)
+            {
+                bool entryFree = _onBelt.Count == 0
+                    || Vector3.Distance(_onBelt[_onBelt.Count - 1].position, _infeedEntry.position) > _queueSpacing;
+                if (entryFree) { var p = Spawn(_infeedEntry.position); if (p != null) _onBelt.Add(p); }
+            }
         }
 
         private IEnumerator CloseAndShip()
@@ -269,6 +301,8 @@ namespace Sterdriehoek.Tutorial
             }
             _arm.SetGrip(to);
         }
+
+        private void Update() { UpdateBelt(); }
 
         private void LateUpdate()
         {
