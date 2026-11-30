@@ -38,6 +38,17 @@ public class TutorialCapture : MonoBehaviour
     public Vector3 targetOffset = Vector3.zero;
     [Tooltip("Eigen richtpunt tonen. Uit laten staan als het doel al een eigen markering heeft, zoals een teleport-anchor.")]
     public bool showReticle = true;
+    [Tooltip("Vast doelpunt in wereldcoördinaten gebruiken in plaats van een object op naam (handig als namen dubbel voorkomen).")]
+    public bool useTargetWorld;
+    public Vector3 targetWorld;
+    [Tooltip("Teleporteren met de rechtercontroller, zoals in de app (links = vrij bewegen).")]
+    public bool teleportRight = true;
+
+    [Header("Camerarit (shot = flyover)")]
+    [Tooltip("Punten waar de camera langs vliegt.")]
+    public Vector3[] flyPath;
+    [Tooltip("Punten waar de camera naar kijkt, één per punt van de rit.")]
+    public Vector3[] flyLook;
 
     [Header("Close-up en camerabaan rond de controller")]
     public bool closeUp = true;
@@ -268,6 +279,7 @@ public class TutorialCapture : MonoBehaviour
             else Debug.LogWarning("[TutorialCapture] Doelwit '" + targetName + "' niet gevonden.");
             Debug.Log("[TutorialCapture] Doelwit '" + targetName + "' op " + target.ToString("0.000"));
         }
+        if (useTargetWorld) target = targetWorld;
 
         // geen video-in-video: panelen tonen tijdens de opname hun plaatshouder
         foreach (var vp in UnityEngine.Object.FindObjectsByType<UnityEngine.Video.VideoPlayer>(FindObjectsSortMode.None))
@@ -320,6 +332,13 @@ public class TutorialCapture : MonoBehaviour
         }
 
         BuildRay();
+
+        // bij een camerarit zie je geen controllers, enkel de ruimte
+        if (shot == "flyover")
+        {
+            rc.gameObject.SetActive(false);
+            lc.gameObject.SetActive(false);
+        }
 
         // opnamecamera
         // Geen MSAA: het oplossen van een multisample-doel plus een terugleesactie
@@ -582,8 +601,31 @@ public class TutorialCapture : MonoBehaviour
             case "grab": ApplyGrab(t, R, F, false); break;
             case "screw": ApplyGrab(t, R, F, true); break;
             case "place": ApplyPlace(t, R, F); break;
+            case "flyover": ApplyFlyover(t); break;
             default: ApplyButton(t, R, F); break;
         }
+    }
+
+    /// <summary>Camera vliegt vloeiend (Catmull-Rom) langs flyPath en kijkt naar flyLook.</summary>
+    void ApplyFlyover(float t)
+    {
+        if (flyPath == null || flyPath.Length < 2) return;
+        float u = Ease(Mathf.Clamp01(t / Mathf.Max(0.01f, duration)));
+        Vector3 pos = Spline(flyPath, u);
+        Vector3 look = (flyLook != null && flyLook.Length == flyPath.Length) ? Spline(flyLook, u) : pos + Vector3.forward;
+        vcam.transform.position = pos;
+        vcam.transform.rotation = Quaternion.LookRotation((look - pos).normalized, Vector3.up);
+        vcam.fieldOfView = fieldOfView;
+        if (fillLight != null) fillLight.intensity = 0f;
+    }
+
+    static Vector3 Spline(Vector3[] pts, float u)
+    {
+        float f = u * (pts.Length - 1);
+        int i = Mathf.Min(Mathf.FloorToInt(f), pts.Length - 2);
+        float k = f - i;
+        Vector3 p0 = pts[Mathf.Max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Mathf.Min(i + 2, pts.Length - 1)];
+        return 0.5f * ((2f * p1) + (-p0 + p2) * k + (2f * p0 - 5f * p1 + 4f * p2 - p3) * k * k + (-p0 + 3f * p1 - 3f * p2 + p3) * k * k * k);
     }
 
     /// <summary>
@@ -696,12 +738,15 @@ public class TutorialCapture : MonoBehaviour
         Vector3 eye = Vector3.Lerp(camPos, dest, jump);
         Vector3 shift = eye - camPos;
 
-        lc.position = holdL + shift;
-        rc.position = holdR + shift;
-        lc.rotation = Quaternion.LookRotation((target - (holdL + shift)).normalized, Vector3.up);
-        rc.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(-45f, 0f, 0f);
+        // de controller die teleporteert richt op het doel, de andere hangt rustig
+        Transform aim = teleportRight ? rc : lc, rest = teleportRight ? lc : rc;
+        Vector3 aimHold = (teleportRight ? holdR : holdL) + shift, restHold = (teleportRight ? holdL : holdR) + shift;
+        aim.position = aimHold;
+        rest.position = restHold;
+        aim.rotation = Quaternion.LookRotation((target - aimHold).normalized, Vector3.up);
+        rest.rotation = Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(-45f, 0f, 0f);
 
-        ShowRay(push > 0.25f && jump < 0.5f, lc.position, target, true);
+        ShowRay(push > 0.25f && jump < 0.5f, aim.position, target, true);
 
         float z = closeUp ? Ease((t - closeUpStart) / 0.6f) * (1f - Ease((t - closeUpEnd) / 0.6f)) : 0f;
         UpdateHighlight(z, push);

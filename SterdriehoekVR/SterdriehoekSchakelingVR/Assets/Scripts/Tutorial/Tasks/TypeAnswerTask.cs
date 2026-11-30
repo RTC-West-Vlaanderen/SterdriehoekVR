@@ -50,9 +50,38 @@ namespace Sterdriehoek.Tutorial
             CheckValue(value);
         }
 
+        [Tooltip("Tekst vlak onder de bevestigknop die meteen toont of het antwoord juist is.")]
+        [SerializeField] private TMP_Text _feedback;
+        [SerializeField] private string _rightKey = "tut_answer_right";
+        [SerializeField] private Color _rightColor = new Color(0.40f, 0.90f, 0.45f);
+        [SerializeField] private Color _wrongColor = new Color(1f, 0.65f, 0.25f);
+
         private void Check()
         {
-            CheckValue(null);
+            // Ook wat al op het toetsenbord getypt is meetellen, als de leerling
+            // meteen op Bevestigen drukt zonder eerst Enter te geven.
+            string typed = null;
+            var global = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
+            if (global != null && global.keyboard != null && global.keyboard.isOpen)
+            {
+                typed = global.keyboard.text;
+                if (_inputField != null && !string.IsNullOrEmpty(typed)) _inputField.text = typed;
+            }
+            CheckValue(typed);
+        }
+
+        private void ShowFeedback(bool right)
+        {
+            if (_feedback == null) return;
+            _feedback.gameObject.SetActive(true);
+            _feedback.text = Translate(right ? _rightKey : _wrongKey);
+            _feedback.color = right ? _rightColor : _wrongColor;
+        }
+
+        private static string Translate(string key)
+        {
+            var lm = LanguageManager.LanguageManagerSingleton;
+            return lm != null && lm.IsLoaded ? lm.GetTranslation(key) : key;
         }
 
         private void CheckValue(string submitted)
@@ -61,6 +90,12 @@ namespace Sterdriehoek.Tutorial
 
             bool correct = _inputField.text.Trim() == _expected
                            || (submitted != null && submitted.Trim() == _expected);
+            ShowFeedback(correct);
+
+            // toetsenbord sluiten: de leerling ziet zo meteen de feedback op het paneel
+            var kbm = UnityEngine.XR.Interaction.Toolkit.Samples.SpatialKeyboard.GlobalNonNativeKeyboard.instance;
+            if (correct && kbm != null) kbm.HideKeyboard();
+
             if (correct)
             {
                 Complete();

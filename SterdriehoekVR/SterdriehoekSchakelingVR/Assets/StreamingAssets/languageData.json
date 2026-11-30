@@ -112,6 +112,10 @@
     {"key": "scr_ot_title", "nl": "OT-NETWERK · BEVEILIGING", "fr": "RÉSEAU OT · SÉCURITÉ"},
     {"key": "scr_ot_firewall", "nl": "> FIREWALL ............ ACTIEF", "fr": "> PARE-FEU ............ ACTIF"},
     {"key": "scr_ot_sensors", "nl": "> SENSOREN ..... 24/24 ONLINE", "fr": "> CAPTEURS ... 24/24 EN LIGNE"},
-    {"key": "scr_ot_threat", "nl": "> DREIGINGEN ............ GEEN", "fr": "> MENACES ............ AUCUNE"}
+    {"key": "scr_ot_threat", "nl": "> DREIGINGEN ............ GEEN", "fr": "> MENACES ............ AUCUNE"},
+    {"key": "tut_answer_right", "nl": "Juist! Goed gedaan.", "fr": "Correct ! Bien joué."},
+    {"key": "sign_teststation", "nl": "INDUSTRIES · TESTSTATION", "fr": "INDUSTRIES · STATION D'ESSAI"},
+    {"key": "hint_start_title", "nl": "Welkom bij Motrex", "fr": "Bienvenue chez Motrex"},
+    {"key": "hint_start_body", "nl": "Teleporteer naar de werkbank bij het bord en druk op Start om de oefening te beginnen.", "fr": "Téléporte-toi vers l'établi près du tableau et appuie sur Start pour commencer l'exercice."}
   ]
 }

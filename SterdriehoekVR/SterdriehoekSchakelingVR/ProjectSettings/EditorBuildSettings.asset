@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/RTC Intro/Intro.unity
+    guid: f5d86b151c3837446abea6c5290c9372
+  - enabled: 1
     path: Assets/Scenes/TutorialScene.unity
     guid: 97436b70a2d565044b66ee479ac3b67a
   - enabled: 1
