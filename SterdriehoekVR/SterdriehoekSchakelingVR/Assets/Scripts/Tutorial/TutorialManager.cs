@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -50,6 +50,14 @@ namespace Sterdriehoek.Tutorial
 
         [Tooltip("Wordt getoond zolang er voor het uitlegpaneel nog geen videoclip is ingesteld.")]
         [SerializeField] private GameObject _helpVideoPlaceholder;
+
+        [Tooltip("Ingesproken uitleg van het uitlegpaneel. De taal is dan nog niet gekozen: eerst NL, daarna FR.")]
+        [SerializeField] private AudioClip _helpVoiceNL;
+        [SerializeField] private AudioClip _helpVoiceFR;
+        [Tooltip("Pauze tussen de Nederlandse en de Franse uitleg (s).")]
+        [SerializeField] private float _helpVoiceGap = 0.6f;
+
+        private Coroutine _helpVoice;
 
         [Tooltip("Paneel met de NL/FR-knoppen, verschijnt na het uitlegpaneel.")]
         [SerializeField] private GameObject _languagePanel;
@@ -152,7 +160,7 @@ namespace Sterdriehoek.Tutorial
         private void Start()
         {
             // De uitlegvideo draait al terwijl de leerling leest.
-            if (_helpPanel != null && _helpPanel.activeSelf) PlayHelpVideo();
+            if (_helpPanel != null && _helpPanel.activeSelf) { PlayHelpVideo(); PlayHelpVoice(); }
 
             // Uitleg- en taalpaneel bedien je met de trekker: die licht alvast op.
             Highlight(_introHighlight);
@@ -176,12 +184,42 @@ namespace Sterdriehoek.Tutorial
             _videoPlayer.Play();
         }
 
+        private void PlayHelpVoice()
+        {
+            if (_voiceSource == null || (_helpVoiceNL == null && _helpVoiceFR == null)) return;
+            if (_helpVoice != null) StopCoroutine(_helpVoice);
+            _helpVoice = StartCoroutine(HelpVoiceRoutine());
+        }
+
+        private IEnumerator HelpVoiceRoutine()
+        {
+            // Even wachten tot de headset en het beeld klaar zijn.
+            yield return new WaitForSeconds(0.8f);
+            var clips = new[] { _helpVoiceNL, _helpVoiceFR };
+            for (int i = 0; i < clips.Length; i++)
+            {
+                if (clips[i] == null) continue;
+                _voiceSource.Stop();
+                _voiceSource.clip = clips[i];
+                _voiceSource.Play();
+                yield return new WaitForSeconds(clips[i].length + _helpVoiceGap);
+            }
+            _helpVoice = null;
+        }
+
+        private void StopHelpVoice()
+        {
+            if (_helpVoice != null) { StopCoroutine(_helpVoice); _helpVoice = null; }
+            if (_voiceSource != null && (_voiceSource.clip == _helpVoiceNL || _voiceSource.clip == _helpVoiceFR)) _voiceSource.Stop();
+        }
+
         /// <summary>
         /// Aangeroepen door de knop op het uitlegpaneel. Dat de leerling deze knop
         /// kan indrukken, is meteen het bewijs dat de uitleg gelukt is.
         /// </summary>
         public void ContinueFromHelp()
         {
+            StopHelpVoice();
             if (_helpPanel != null) _helpPanel.SetActive(false);
             if (_languagePanel != null) _languagePanel.SetActive(true);
             if (_videoPlayer != null) _videoPlayer.Stop();

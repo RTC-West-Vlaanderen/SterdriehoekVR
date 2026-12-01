@@ -9828,7 +9828,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
+  m_fontSize: 50.1
   m_fontSizeBase: 52
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -39551,7 +39551,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 390, y: -416}
+  m_AnchoredPosition: {x: 357, y: -416}
   m_SizeDelta: {x: 190, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1262956484
@@ -44826,6 +44826,9 @@ MonoBehaviour:
   _helpPanel: {fileID: 301413016}
   _helpVideoClip: {fileID: 32900000, guid: 5dbf7f14c543af44f8a5b3d4c4da946b, type: 3}
   _helpVideoPlaceholder: {fileID: 997363176}
+  _helpVoiceNL: {fileID: 8300000, guid: b0e40a28b3102ca429ee5fd295674e93, type: 3}
+  _helpVoiceFR: {fileID: 8300000, guid: c88f3776774b73148aaacd28ff39b4f5, type: 3}
+  _helpVoiceGap: 0.6
   _languagePanel: {fileID: 2082744782}
   _tutorialPanel: {fileID: 2132957151}
   _videoPlayer: {fileID: 791126475}
@@ -58317,7 +58320,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 545, y: -416}
+  m_AnchoredPosition: {x: 521, y: -416}
   m_SizeDelta: {x: 120, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1762531852
@@ -59478,7 +59481,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
+  m_fontSize: 28.6
   m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -68206,7 +68209,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!223 &1918624991
 Canvas:
   m_ObjectHideFlags: 0
