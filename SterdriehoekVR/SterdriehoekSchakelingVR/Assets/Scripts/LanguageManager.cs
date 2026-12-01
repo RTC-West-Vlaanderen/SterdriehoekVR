@@ -94,6 +94,15 @@ public class LanguageManager : MonoBehaviour
     [SerializeField] private Sprite _SpriteDriehoekNewcolorsFR;
 
     
+    private void Awake()
+    {
+        LanguageManagerSingleton = this;
+        // Bewaarde taalkeuze al vóór Start/Update klaarzetten, zodat scripts die
+        // direct op frame 1 IsFrench opvragen niet tijdelijk op Nederlands vallen.
+        if (PlayerPrefs.HasKey(LanguagePrefKey))
+            _isFrench = PlayerPrefs.GetInt(LanguagePrefKey, 0) == 1;
+    }
+
     private void Start()
     {
         LanguageManagerSingleton = this;

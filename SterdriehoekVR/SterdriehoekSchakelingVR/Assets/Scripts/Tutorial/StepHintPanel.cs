@@ -86,6 +86,7 @@ namespace Sterdriehoek.Tutorial
         private Hint _current;
         private Transform _homePose;
         private bool _pausedForOther;
+        private bool _shownInFrench;
         private readonly Dictionary<Hint, float> _pageActiveSince = new Dictionary<Hint, float>();
 
         private void Awake()
@@ -104,8 +105,8 @@ namespace Sterdriehoek.Tutorial
             if (_panel != null) _panel.SetActive(false);
         }
 
-        private void OnEnable() { LanguageManager.OnLanguageChanged += RefreshTexts; }
-        private void OnDisable() { LanguageManager.OnLanguageChanged -= RefreshTexts; }
+        private void OnEnable() { LanguageManager.OnLanguageChanged += OnLanguageChangedHandler; }
+        private void OnDisable() { LanguageManager.OnLanguageChanged -= OnLanguageChangedHandler; }
 
         private bool OtherVoiceSpeaking()
         {
@@ -126,6 +127,11 @@ namespace Sterdriehoek.Tutorial
                 else if (!other && _pausedForOther) { _voiceSource.UnPause(); _pausedForOther = false; }
                 return;
             }
+
+            // Wachten tot LanguageManager het taalbestand en de bewaarde keuze geladen heeft,
+            // zodat een hint met delay 0 niet op frame 1 al in de standaardtaal afspeelt.
+            var lm = LanguageManager.LanguageManagerSingleton;
+            if (lm != null && !lm.IsLoaded) return;
 
             foreach (var h in _hints)
             {
@@ -186,14 +192,33 @@ namespace Sterdriehoek.Tutorial
                 if (_videoPlaceholder != null) _videoPlaceholder.SetActive(!heeftClip);
             }
 
-            bool isFrench = LanguageManager.LanguageManagerSingleton != null
-                            && LanguageManager.LanguageManagerSingleton.IsFrench;
-            AudioClip voice = isFrench ? h.voiceFR : h.voiceNL;
+            _shownInFrench = IsFrench();
+            PlayVoice(_shownInFrench ? h.voiceFR : h.voiceNL);
+        }
+
+        private static bool IsFrench()
+        {
+            return LanguageManager.LanguageManagerSingleton != null
+                   && LanguageManager.LanguageManagerSingleton.IsFrench;
+        }
+
+        private void PlayVoice(AudioClip voice)
+        {
             _pausedForOther = false;
-            if (_voiceSource != null)
+            if (_voiceSource == null) return;
+            _voiceSource.Stop();
+            if (voice != null) { _voiceSource.clip = voice; _voiceSource.Play(); }
+        }
+
+        private void OnLanguageChangedHandler()
+        {
+            RefreshTexts();
+            if (_current == null) return;
+            bool isFrench = IsFrench();
+            if (isFrench != _shownInFrench)
             {
-                _voiceSource.Stop();
-                if (voice != null) { _voiceSource.clip = voice; _voiceSource.Play(); }
+                _shownInFrench = isFrench;
+                PlayVoice(isFrench ? _current.voiceFR : _current.voiceNL);
             }
         }
 
