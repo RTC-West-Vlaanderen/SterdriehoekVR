@@ -1,4 +1,4 @@
-Machines in de tutorialhal - bron en licentie (Creative Commons Attribution, CC BY 4.0)
+Machines in de tutorialhal en MainScene - bron en licentie (Creative Commons Attribution, CC BY 4.0)
 
 Pers_Hydraulisch_Blauw.glb
   "Electric Hydro Press" door bluoppVR
@@ -19,5 +19,10 @@ Tafeldraaibank.glb
   "Desk Lathe" door Ambiabstract
   https://sketchfab.com/3d-models/7b7ef0cdefdf4a0d9e483a026af98fd2
   Aangepast: op ware grootte gezet, texturen verkleind naar 1024 px.
+
+Oscilloscoop.glb
+  Oscilloscoop door Polly_green (Sketchfab, CC BY 4.0)
+  Gebruikt op de motortestbank in de MainScene.
+  Aangepast: op ware grootte gezet.
 
 Licentie: https://creativecommons.org/licenses/by/4.0/
