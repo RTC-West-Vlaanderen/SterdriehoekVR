@@ -119,16 +119,31 @@ public class PanelScreenshotTour : MonoBehaviour
         var show = type.GetMethod("Show", Priv);
         var voice = (AudioSource)type.GetField("_voiceSource", Priv).GetValue(hp);
         var lm = LanguageManager.LanguageManagerSingleton;
+        // eerst de vertalingen laten inladen, anders overschrijft de opgeslagen taal onze keuze
+        float until = Time.time + 10f;
+        while (lm != null && !lm.IsLoaded && Time.time < until) yield return null;
+        yield return new WaitForSeconds(1f);
 
         string[] langs = { "NL", "FR" };
         for (int l = 0; l < 2; l++)
         {
             if (lm != null) lm.LanguageButton(l == 1);
+            yield return new WaitForSeconds(0.5f);
             for (int i = 0; i < hints.Count; i++)
             {
-                show.Invoke(hp, new[] { hints[i] });
-                if (voice != null) voice.mute = true;
-                yield return new WaitForSeconds(settle);
+                // het paneel mag tijdens de rondgang zelf geen uitleg openen
+                foreach (var h in hints) h.GetType().GetField("alreadyShown").SetValue(h, true);
+                var titleText = (TMPro.TMP_Text)type.GetField("_titleText", Priv).GetValue(hp);
+                string titleKey = (string)hints[i].GetType().GetField("titleKey").GetValue(hints[i]);
+                string want = lm != null ? lm.GetTranslation(titleKey) : titleKey;
+                for (int tries = 0; tries < 4; tries++)
+                {
+                    show.Invoke(hp, new[] { hints[i] });
+                    if (voice != null) voice.mute = true;
+                    yield return new WaitForSeconds(settle);
+                    if (titleText == null || titleText.text == want) break;
+                }
+                if (titleText != null && titleText.text != want) _log.Add("LET OP: titel '" + titleText.text + "' i.p.v. '" + want + "'");
                 string name = ((string)hints[i].GetType().GetField("name").GetValue(hints[i])).Replace(' ', '_');
                 yield return Shot(panel, "MainScene/" + langs[l] + "/" + (i + 1).ToString("00") + "_" + name);
             }
@@ -147,6 +162,13 @@ public class PanelScreenshotTour : MonoBehaviour
 
         // stralen van de (stilstaande) controllers zouden dwars door het paneel lopen
         foreach (var lr in FindObjectsByType<LineRenderer>(FindObjectsSortMode.None)) lr.enabled = false;
+        // de stilstaande editor-controllers en hun labels staan anders voor het paneel
+        foreach (var tr in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        {
+            if (tr.name == "Lazy Tooltip") { tr.gameObject.SetActive(false); continue; }
+            if (!tr.name.Contains("Controller") || tr.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() == null) continue;
+            foreach (var r in tr.GetComponentsInChildren<Renderer>()) r.enabled = false;
+        }
 
         // grootte en richting van het paneel bepalen
         var rt = target.GetComponent<RectTransform>();
