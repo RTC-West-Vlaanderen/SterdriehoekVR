@@ -526,9 +526,16 @@ private bool _AreConnectorsPlacedCorrectly()
         return _IsLidPlaced;
     }
 
+    [Tooltip("Scene die geladen wordt als de gebruiker op het einde op herstart drukt (terug naar de tutorial).")]
+    [SerializeField] private string _restartSceneName = "TutorialScene";
+
     public void RestartGame()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        // Herstart begint opnieuw bij de tutorial, zodat een nieuwe gebruiker eerst de besturing leert.
+        string scene = string.IsNullOrEmpty(_restartSceneName)
+            ? UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+            : _restartSceneName;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
     }
     
     
