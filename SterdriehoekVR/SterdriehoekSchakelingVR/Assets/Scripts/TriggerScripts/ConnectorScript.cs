@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -20,6 +20,10 @@ public class ConnectorScript : MonoBehaviour
     private bool _locked = false;
 
     private XRSocketInteractor _socket;
+
+    [Tooltip("Hoogte van het vinkje/kruis boven de klem (m).")]
+    [SerializeField] private float _markHeight = 0.06f;
+    private GameObject _mark;
 
     private void Awake()
     {
@@ -48,6 +52,7 @@ public class ConnectorScript : MonoBehaviour
         _IsTriggerd = false;
         if (_meshRenderer != null && _originalMaterial != null)
             _meshRenderer.sharedMaterial = _originalMaterial;
+        Sterdriehoek.Tutorial.FeedbackMarks.HideWorld(_mark);
     }
 
     /// <summary>Wordt de brug vastgehouden door een hand (niet door deze socket)?</summary>
@@ -142,6 +147,7 @@ private void OnTriggerExit(Collider other)
                 _IsTriggerd = false;
                 if (_meshRenderer != null && _originalMaterial != null)
                     _meshRenderer.sharedMaterial = _originalMaterial;
+        Sterdriehoek.Tutorial.FeedbackMarks.HideWorld(_mark);
             }
 
             Debug.Log("Connector exited trigger zone");
@@ -169,10 +175,14 @@ private void OnTriggerExit(Collider other)
             _meshRenderer.enabled = true;
         }
         if (_Bolt != null) _Bolt.SetActive(true);
+
+        // naast de kleur ook een symbool: vinkje = correct, kruis = niet correct
+        _mark = Sterdriehoek.Tutorial.FeedbackMarks.ShowWorld(transform, !_WrongConnector, _mark, Vector3.up * _markHeight);
     }
 
     private void OnDestroy()
     {
+        if (_mark != null) Destroy(_mark);
         // Clean up event listeners
         if (_grabInteractable != null)
         {

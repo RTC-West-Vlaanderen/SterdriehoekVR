@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -51,6 +51,9 @@ namespace Sterdriehoek.Tutorial
             [Tooltip("Gemiddelde voortgang van die schroeven waarboven de uitleg niet meer nodig is (0..1).")]
             [Range(0f, 1f)] public float untouchedBelow = 0.15f;
 
+            [Tooltip("Optioneel: tekst op de sluitknop voor deze uitleg (key). Leeg = \"Begrepen\".")]
+            public string closeKey;
+
             [HideInInspector] public bool alreadyShown;
         }
 
@@ -62,6 +65,8 @@ namespace Sterdriehoek.Tutorial
         [SerializeField] private TMP_Text _bodyText;
         [SerializeField] private TMP_Text _closeLabel;
         [SerializeField] private Button _closeButton;
+        [Tooltip("Knop \"Toon opnieuw\": speelt video en stem van deze uitleg opnieuw af.")]
+        [SerializeField] private TMP_Text _replayLabel;
 
         [Header("Media")]
         [SerializeField] private VideoPlayer _videoPlayer;
@@ -76,6 +81,7 @@ namespace Sterdriehoek.Tutorial
         [SerializeField] private AudioSource[] _otherVoices;
 
         private const string KeyClose = "tut_btn_close";
+        private const string KeyReplay = "hint_btn_replay";
 
         private Hint _current;
         private Transform _homePose;
@@ -214,7 +220,8 @@ namespace Sterdriehoek.Tutorial
             if (_current == null) return;
             if (_titleText != null) _titleText.text = Translate(_current.titleKey);
             if (_bodyText != null) _bodyText.text = Translate(_current.bodyKey);
-            if (_closeLabel != null) _closeLabel.text = Translate(KeyClose);
+            if (_closeLabel != null) _closeLabel.text = Translate(string.IsNullOrEmpty(_current.closeKey) ? KeyClose : _current.closeKey);
+            if (_replayLabel != null) _replayLabel.text = Translate(KeyReplay);
         }
 
         private static string Translate(string key)

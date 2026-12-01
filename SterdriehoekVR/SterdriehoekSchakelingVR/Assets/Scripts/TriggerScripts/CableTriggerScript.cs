@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
 /// Controleert of de juiste kabel in deze klem zit.
@@ -20,6 +20,9 @@ public class CableTriggerScript : MonoBehaviour
     private bool _locked = false;
     private bool _initialised = false;
     private Material _originalMaterial;
+    [Tooltip("Hoogte van het vinkje/kruis boven de klem (m).")]
+    [SerializeField] private float _markHeight = 0.06f;
+    private GameObject _mark;
     private bool _originalBoltActive;
     private bool _originalMeshEnabled = true;
 
@@ -78,6 +81,7 @@ public class CableTriggerScript : MonoBehaviour
                 Invoke(nameof(HideMarker), _greenFlashSeconds);
             }
             if (_Bolt != null) _Bolt.SetActive(true);
+            _mark = Sterdriehoek.Tutorial.FeedbackMarks.ShowWorld(transform, true, _mark, Vector3.up * _markHeight);
         }
         else if (IsRope(other))
         {
@@ -90,6 +94,7 @@ public class CableTriggerScript : MonoBehaviour
                 _meshRenderer.enabled = true;
             }
             if (_Bolt != null) _Bolt.SetActive(_originalBoltActive);
+            _mark = Sterdriehoek.Tutorial.FeedbackMarks.ShowWorld(transform, false, _mark, Vector3.up * _markHeight);
         }
     }
 
@@ -109,6 +114,7 @@ public class CableTriggerScript : MonoBehaviour
     private void HideMarker()
     {
         if (_meshRenderer != null) _meshRenderer.enabled = false;
+        Sterdriehoek.Tutorial.FeedbackMarks.HideWorld(_mark);
     }
 
     private void ResetState()
@@ -116,6 +122,7 @@ public class CableTriggerScript : MonoBehaviour
         if (!_initialised) return;
         CancelInvoke(nameof(HideMarker));
         _IsTriggerd = false;
+        Sterdriehoek.Tutorial.FeedbackMarks.HideWorld(_mark);
         if (_meshRenderer != null)
         {
             _meshRenderer.sharedMaterial = _originalMaterial;

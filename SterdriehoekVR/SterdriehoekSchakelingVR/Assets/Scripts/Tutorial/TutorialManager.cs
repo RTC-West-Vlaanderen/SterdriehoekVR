@@ -120,6 +120,8 @@ namespace Sterdriehoek.Tutorial
         private const string KeyStart = "tut_btn_start";
         private const string KeyReplay = "tut_btn_replay";
         private const string KeySkip = "tut_btn_skip";
+        private const string KeyBegin = "tut_btn_begin";
+        private const string KeyKnowVR = "tut_btn_knowvr";
         private const string KeyCounter = "tut_step_counter";
         private const string KeyTaskDone = "tut_task_done";
 
@@ -505,17 +507,20 @@ namespace Sterdriehoek.Tutorial
             {
                 bool hasTask = step.task != null && !string.IsNullOrEmpty(step.taskKey);
                 _taskText.gameObject.SetActive(hasTask);
+                int mark = FeedbackMarks.None;
                 if (hasTask)
                 {
                     if (step.task.IsComplete)
                     {
                         _taskText.text = Translate(KeyTaskDone);
                         _taskText.color = _taskDoneColor;
+                        mark = FeedbackMarks.Correct;
                     }
                     else if (!string.IsNullOrEmpty(step.task.StatusKey))
                     {
                         _taskText.text = Translate(step.task.StatusKey);
                         _taskText.color = _taskRetryColor;
+                        mark = FeedbackMarks.Wrong;
                     }
                     else
                     {
@@ -523,17 +528,21 @@ namespace Sterdriehoek.Tutorial
                         _taskText.color = _taskPendingColor;
                     }
                 }
+                // correct/niet correct: kleur én symbool
+                FeedbackMarks.SetUI(_taskText, mark);
             }
 
             // enkel getallen, bv. "2/7"
             if (_stepCounterText != null)
                 _stepCounterText.text = (_currentIndex + 1) + "/" + _activeSteps.Count;
 
+            // zichtbare tekstlabels bij de knoppen; op de eerste en laatste stap zeggen ze wat er gebeurt
+            bool isFirstStep = _currentIndex == 0;
             bool isLastStep = _currentIndex >= _activeSteps.Count - 1;
             if (_previousLabel != null) _previousLabel.text = Translate(KeyPrevious);
-            if (_nextLabel != null) _nextLabel.text = Translate(isLastStep ? KeyStart : KeyNext);
+            if (_nextLabel != null) _nextLabel.text = Translate(isLastStep ? KeyStart : (isFirstStep ? KeyBegin : KeyNext));
             if (_replayLabel != null) _replayLabel.text = Translate(KeyReplay);
-            if (_skipLabel != null) _skipLabel.text = Translate(KeySkip);
+            if (_skipLabel != null) _skipLabel.text = Translate(isFirstStep ? KeyKnowVR : KeySkip);
         }
 
         private static string Translate(string key)

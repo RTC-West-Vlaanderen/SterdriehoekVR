@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -76,6 +76,7 @@ namespace Sterdriehoek.Tutorial
             _feedback.gameObject.SetActive(true);
             _feedback.text = Translate(right ? _rightKey : _wrongKey);
             _feedback.color = right ? _rightColor : _wrongColor;
+            FeedbackMarks.SetUI(_feedback, right ? FeedbackMarks.Correct : FeedbackMarks.Wrong);
         }
 
         private static string Translate(string key)

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Sterdriehoek.Tutorial
 {
@@ -16,6 +16,8 @@ namespace Sterdriehoek.Tutorial
         [SerializeField] private FuseBoxCheckTrigger _reached;
         [Tooltip("Pas tonen nadat de leerling hier geweest is (bv. de werkbank).")]
         [SerializeField] private WorkBenchTriggerScript _onlyAfter;
+        [Tooltip("Optioneel: de pijl verdwijnt zodra de leerling bij deze werkbank is.")]
+        [SerializeField] private WorkBenchTriggerScript _reachedBench;
         private bool _afterSeen;
 
         [SerializeField] private Transform _worldArrow;
@@ -40,7 +42,8 @@ namespace Sterdriehoek.Tutorial
             if (_cam == null && Camera.main != null) _cam = Camera.main.transform;
             if (_onlyAfter == null || _onlyAfter.IsTriggerd) _afterSeen = true;
             bool active = _afterSeen && _triggerPage != null && _triggerPage.activeInHierarchy
-                          && _target != null && (_reached == null || !_reached.IsTriggerd);
+                          && _target != null && (_reached == null || !_reached.IsTriggerd)
+                          && (_reachedBench == null || !_reachedBench.IsTriggerd);
             if (!active || _cam == null) { Show(false, false); return; }
 
             // pijl boven het doel

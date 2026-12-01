@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -639,7 +639,7 @@ public void CheckSecondpageAnswers()
 
         foreach (var input in _SecondQuestionText)
         {
-            input.textComponent.color = isCorrect ? Color.green : Color.red;
+            MarkInput(input, isCorrect);
         }
 
         _SecondCorrectQuestion = isCorrect;
@@ -655,11 +655,11 @@ public void CheckThirdpageAnswers()
         {
             if (TryParseVoltage(input.text, out int numberFilled) && numberFilled == 400)
             {
-                input.textComponent.color = Color.green;
+                MarkInput(input, true);
             }
             else
             {
-                input.textComponent.color = Color.red;
+                MarkInput(input, false);
                 isCorrect = false;
             }
         }
@@ -690,11 +690,11 @@ public void CheckThirdpageAnswers()
 
             if (raw.ToLower() ==input.name.ToLower())
             {
-                input.textComponent.color = Color.green;
+                MarkInput(input, true);
             }
             else
             {
-                input.textComponent.color = Color.red;
+                MarkInput(input, false);
                 isCorrect = false;
             }
         }
@@ -723,6 +723,19 @@ private IEnumerator WaitForUserReading(GameObject page1,GameObject page2)
         cb.selectedColor = color;
         cb.highlightedColor = color;
         btn.colors = cb;
+        // naast de kleur ook een symbool: vinkje = correct, kruis = niet correct
+        var label = btn.GetComponentInChildren<TMPro.TMP_Text>();
+        if (label != null)
+            Sterdriehoek.Tutorial.FeedbackMarks.SetUI(label, color == Color.green
+                ? Sterdriehoek.Tutorial.FeedbackMarks.Correct : Sterdriehoek.Tutorial.FeedbackMarks.Wrong);
+    }
+
+    /// <summary>Kleurt een invulvak groen of rood en zet er een vinkje of kruis naast.</summary>
+    private static void MarkInput(TMPro.TMP_InputField input, bool correct)
+    {
+        input.textComponent.color = correct ? Color.green : Color.red;
+        Sterdriehoek.Tutorial.FeedbackMarks.SetBeside((RectTransform)input.transform,
+            correct ? Sterdriehoek.Tutorial.FeedbackMarks.Correct : Sterdriehoek.Tutorial.FeedbackMarks.Wrong);
     }
     public void onNotCorrectButtonPressed(Button btn)
     {
