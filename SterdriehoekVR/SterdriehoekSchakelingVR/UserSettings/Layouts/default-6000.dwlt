@@ -330,7 +330,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Scenes
+    - Assets/_Recovery
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -340,16 +340,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Scenes
+  - Assets/_Recovery
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\StredriehoekVR\SterdriehoekVR\SterdriehoekVR\SterdriehoekSchakelingVR
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 202.5}
-    m_SelectedIDs: 605a0100
-    m_LastClickedID: 88672
-    m_ExpandedIDs: 000000005c5401005e540100
+    scrollPos: {x: 0, y: 82.5}
+    m_SelectedIDs: 145b0100
+    m_LastClickedID: 88852
+    m_ExpandedIDs: 00000000a02c0100a22c0100
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -378,7 +378,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 000000005c5401005e540100
+    m_ExpandedIDs: 00000000a02c0100a22c0100
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -406,7 +406,7 @@ MonoBehaviour:
   m_ListAreaState:
     m_SelectedInstanceIDs: 
     m_LastClickedInstanceID: 0
-    m_HadKeyboardFocusLastEvent: 0
+    m_HadKeyboardFocusLastEvent: 1
     m_ExpandedInstanceIDs: c623000000cd00000000000078eb0200321d0100
     m_RenameOverlay:
       m_UserAcceptedRename: 0
@@ -477,7 +477,7 @@ MonoBehaviour:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs: 
       m_LastClickedID: 0
-      m_ExpandedIDs: e4e8feff5e8bffff9e8dffffa88dfffffc8effff34faffff44490100
+      m_ExpandedIDs: aa92fdffaedffdff1e32feffc62affff863bffff9e3bffffba6bffffb67affffa483ffff4a99ffff6299ffffd8c9ffffd8d8ffffcae1ffff32fafffffa50010064530100d2220300d2240300528e050052920500
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1039,9 +1039,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -2.9653456, y: 1.4209226, z: 2.4425352}
+    m_Target: {x: -0.19203684, y: 1.2990174, z: 1.7141051}
     speed: 2
-    m_Value: {x: -2.9653456, y: 1.4209226, z: 2.4425352}
+    m_Value: {x: -0.19203684, y: 1.2990174, z: 1.7141051}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1087,13 +1087,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: 0.009513595, y: 0.45747226, z: 0.003376192, w: -0.8895998}
+    m_Target: {x: -0.090390846, y: -0.037994795, z: 0.0022348408, w: -0.9955659}
     speed: 2
-    m_Value: {x: 0.009513595, y: 0.45747226, z: 0.0033761922, w: -0.88959986}
+    m_Value: {x: -0.090390846, y: -0.037994795, z: 0.0022348408, w: -0.9955659}
   m_Size:
-    m_Target: 0.88852054
+    m_Target: 0.6740432
     speed: 2
-    m_Value: 0.88852054
+    m_Value: 0.6740432
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -13145,10 +13145,10 @@ MonoBehaviour:
     m_TextWithWhitespace: "Game\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 348
-    y: 79
-    width: 1093
-    height: 626
+    x: 353
+    y: 87
+    width: 1084
+    height: 615
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -13166,7 +13166,7 @@ MonoBehaviour:
   m_ShowGizmos: 0
   m_TargetDisplay: 0
   m_ClearColor: {r: 0, g: 0, b: 0, a: 0}
-  m_TargetSize: {x: 1093, y: 605}
+  m_TargetSize: {x: 1084, y: 594}
   m_TextureFilterMode: 0
   m_TextureHideFlags: 61
   m_RenderIMGUI: 1
@@ -13181,10 +13181,10 @@ MonoBehaviour:
     m_VRangeLocked: 0
     hZoomLockedByDefault: 0
     vZoomLockedByDefault: 0
-    m_HBaseRangeMin: -546.5
-    m_HBaseRangeMax: 546.5
-    m_VBaseRangeMin: -302.5
-    m_VBaseRangeMax: 302.5
+    m_HBaseRangeMin: -542
+    m_HBaseRangeMax: 542
+    m_VBaseRangeMin: -297
+    m_VBaseRangeMax: 297
     m_HAllowExceedBaseRangeMin: 1
     m_HAllowExceedBaseRangeMax: 1
     m_VAllowExceedBaseRangeMin: 1
@@ -13202,23 +13202,23 @@ MonoBehaviour:
       serializedVersion: 2
       x: 0
       y: 21
-      width: 1093
-      height: 605
+      width: 1084
+      height: 594
     m_Scale: {x: 1, y: 1}
-    m_Translation: {x: 546.5, y: 302.5}
+    m_Translation: {x: 542, y: 297}
     m_MarginLeft: 0
     m_MarginRight: 0
     m_MarginTop: 0
     m_MarginBottom: 0
     m_LastShownAreaInsideMargins:
       serializedVersion: 2
-      x: -546.5
-      y: -302.5
-      width: 1093
-      height: 605
+      x: -542
+      y: -297
+      width: 1084
+      height: 594
     m_MinimalGUI: 1
   m_defaultScale: 1
-  m_LastWindowPixelSize: {x: 1093, y: 626}
+  m_LastWindowPixelSize: {x: 1084, y: 615}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 01000000000000000000
