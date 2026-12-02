@@ -238,6 +238,8 @@ public class LanguageManager : MonoBehaviour
 
     private void ApplySpriteToList(List<SpriteRenderer> renderers, Sprite sprite)
     {
+        // een leeg veld mag een afbeelding nooit wissen
+        if (sprite == null || renderers == null) return;
         foreach (SpriteRenderer renderer in renderers)
         {
             if (renderer != null)
