@@ -55,7 +55,9 @@ namespace Sterdriehoek.Tutorial
         [SerializeField] private AudioClip _helpVoiceNL;
         [SerializeField] private AudioClip _helpVoiceFR;
         [Tooltip("Pauze tussen de Nederlandse en de Franse uitleg (s).")]
-        [SerializeField] private float _helpVoiceGap = 0.6f;
+        [SerializeField] private float _helpVoicePauseNLtoFR = 2f;
+        [Tooltip("Pauze na de Franse uitleg, voor de herhaling begint (s). De uitleg herhaalt tot de knop ingedrukt wordt.")]
+        [SerializeField] private float _helpVoicePause = 5f;
 
         private Coroutine _helpVoice;
 
@@ -198,13 +200,18 @@ namespace Sterdriehoek.Tutorial
             // Even wachten tot de headset en het beeld klaar zijn.
             yield return new WaitForSeconds(0.8f);
             var clips = new[] { _helpVoiceNL, _helpVoiceFR };
-            for (int i = 0; i < clips.Length; i++)
+            // Blijft herhalen (NL, pauze, FR, pauze, ...) tot de leerling op de knop drukt.
+            while (_helpPanel != null && _helpPanel.activeInHierarchy)
             {
-                if (clips[i] == null) continue;
-                _voiceSource.Stop();
-                _voiceSource.clip = clips[i];
-                _voiceSource.Play();
-                yield return new WaitForSeconds(clips[i].length + _helpVoiceGap);
+                for (int i = 0; i < clips.Length; i++)
+                {
+                    if (clips[i] == null) continue;
+                    _voiceSource.Stop();
+                    _voiceSource.clip = clips[i];
+                    _voiceSource.Play();
+                    yield return new WaitForSeconds(clips[i].length + (i == 0 ? _helpVoicePauseNLtoFR : _helpVoicePause));
+                    if (_helpPanel == null || !_helpPanel.activeInHierarchy) break;
+                }
             }
             _helpVoice = null;
         }

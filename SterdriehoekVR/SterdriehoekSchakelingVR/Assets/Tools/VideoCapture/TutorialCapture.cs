@@ -119,6 +119,8 @@ public class TutorialCapture : MonoBehaviour
 
     [Tooltip("Objecten die tijdens de opname verborgen worden, bijvoorbeeld panelen die de leerling op dat moment al voorbij is.")]
     public string[] hideObjects;
+    [Tooltip("Toon tijdens de opname de plaatshouder ('Video volgt') in de videovakken; uit = leeg donker vak.")]
+    public bool showVideoPlaceholder = true;
 
     [Tooltip("Objecten die tijdens de opname juist zichtbaar gemaakt worden.")]
     public string[] showObjects;
@@ -300,7 +302,7 @@ public class TutorialCapture : MonoBehaviour
             vp.clip = null;
         }
         foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (t.name == "VideoPlaceholder") t.gameObject.SetActive(true);
+            if (t.name == "VideoPlaceholder") t.gameObject.SetActive(showVideoPlaceholder);
 
         // het voorwerp dat vastgenomen of geplaatst wordt
         if (!string.IsNullOrEmpty(grabObjectName))
